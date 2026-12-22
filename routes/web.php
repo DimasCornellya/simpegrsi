@@ -27,7 +27,7 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
     Route::post('/agama', [AgamaController::class, 'store'])->name('agama.store');
     Route::put('/agama/{agama}', [AgamaController::class, 'update'])->name('agama.update');
     Route::delete('/agama/{agama}', [AgamaController::class, 'destroy'])->name('agama.destroy');
-    foreach (['bidang', 'jabatan', 'ruangan', 'status-pegawai', 'jenjang-pendidikan', 'profesi'] as $lookup) {
+    foreach (['bidang', 'jabatan', 'ruangan', 'status-pegawai', 'jenjang-pendidikan', 'profesi', 'kategori-berkas'] as $lookup) {
         Route::get('/'.$lookup, fn () => app(LookupController::class)->index($lookup))->name($lookup.'.index');
         Route::post('/'.$lookup, fn (\Illuminate\Http\Request $request) => app(LookupController::class)->store($request, $lookup))->name($lookup.'.store');
         Route::put('/'.$lookup.'/{id}', fn (\Illuminate\Http\Request $request, string $id) => app(LookupController::class)->update($request, $lookup, $id))->name($lookup.'.update');

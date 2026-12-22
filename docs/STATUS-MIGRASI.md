@@ -12,11 +12,14 @@ Migrasi **belum selesai**. Filament belum dihapus dan tidak boleh dihapus sekara
 
 ## Status yang tercatat
 
-- Part 1 Task 1.4: route PDF ditambahkan autentikasi/otorisasi; test dibuat, verifikasi perlu dijalankan kembali.
-- Task 1.1: konfigurasi/test diperbarui, tetapi build dan suite belum tercatat lulus.
-- Task 1.2: factory telah ditambahkan; smoke test gagal karena Eloquent tidak memiliki connection resolver (`Call to a member function connection() on null`). Perbaiki setup test Laravel/DB sebelum menganggap selesai.
-- Task 1.3: beberapa tes aritmetika ada, tetapi belum mencakup dan membuktikan seluruh formula aktual.
-- Part 2–7: masih berupa rencana; belum ada bukti seluruh menu sudah dipindahkan.
+- Fondasi Inertia React sudah ada; Filament tetap aktif sebagai jembatan selama migrasi.
+- Inertia CRUD aktif untuk Agama, Bidang, Jabatan, Ruangan, Status Pegawai, Jenjang Pendidikan, Profesi, dan Kategori Berkas.
+- Kategori Berkas memakai permission `kategori::berkas` dan soft delete model yang ada.
+- Verifikasi terbaru: `php artisan test tests/Feature/LookupInertiaTest.php` — 6 tes / 25 assertions; `npm run build` lulus; `git diff --check` lulus. Tes masih ditandai deprecated akibat peringatan PHP/vendor.
+- Commit Agama dan enam lookup pertama: `42d6003` (sudah ada di `main`). Kategori Berkas merupakan lanjutan pada branch fitur.
+- Masih belum selesai: sisa menu master data (Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai), Master Gaji, user management, pegawai, payroll, auth/dashboard, penilaian kinerja, API parity, upgrade Laravel, penghapusan Filament.
+- Ada perubahan lokal lain yang tidak terkait pada working tree. Jangan sertakan dalam commit CRUD ini.
+- Full suite sebelumnya gagal 27 tes; test connection/factory belum ditriase. Sail dan Pint baseline juga belum terverifikasi ulang.
 
 ## Urutan penyelesaian
 

@@ -16,6 +16,7 @@ class LookupController extends Controller
         'status-pegawai' => ['model' => \App\Models\StatusPegawai::class, 'field' => 'nama_status_pegawai', 'id' => 'id_status_pegawai', 'label' => 'Status Pegawai'],
         'jenjang-pendidikan' => ['model' => \App\Models\JenjangPendidikan::class, 'field' => 'nama_jenjang_pendidikan', 'id' => 'id_jenjang_pendidikan', 'label' => 'Jenjang Pendidikan'],
         'profesi' => ['model' => \App\Models\Profesi::class, 'field' => 'nama_profesi', 'id' => 'id_profesi', 'label' => 'Profesi'],
+        'kategori-berkas' => ['model' => \App\Models\KategoriBerkas::class, 'field' => 'nama_kategori_berkas', 'id' => 'id_kategori_berkas', 'label' => 'Kategori Berkas'],
     ];
 
     private function config(string $lookup): array { abort_unless(isset(self::LOOKUPS[$lookup]), 404); return self::LOOKUPS[$lookup]; }

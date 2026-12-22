@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Bidang;
+use App\Models\KategoriBerkas;
 use App\Models\Pegawai;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +54,26 @@ it('renders all six lookup indexes with their exact Shield permission names', fu
     foreach ($lookups as $path => $stem) {
         $this->actingAs($user)->get("/master-data/{$path}")->assertOk();
     }
+});
+
+it('supports KategoriBerkas CRUD with exact Shield permissions and soft deletes', function () {
+    $permissions = ['view_any_kategori::berkas', 'create_kategori::berkas', 'update_kategori::berkas', 'delete_kategori::berkas'];
+    lookupPermissions($permissions);
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+
+    $this->actingAs($user)->get('/master-data/kategori-berkas')->assertOk();
+    $this->post('/master-data/kategori-berkas', ['nama_kategori_berkas' => 'Identitas'])->assertRedirect();
+    $record = KategoriBerkas::firstOrFail();
+    $this->put("/master-data/kategori-berkas/{$record->id_kategori_berkas}", ['nama_kategori_berkas' => 'Pendidikan'])->assertRedirect();
+    expect($record->fresh()->nama_kategori_berkas)->toBe('Pendidikan');
+    $this->delete("/master-data/kategori-berkas/{$record->id_kategori_berkas}")->assertRedirect();
+    expect(KategoriBerkas::count())->toBe(0)->and(KategoriBerkas::withTrashed()->count())->toBe(1);
+});
+
+it('denies KategoriBerkas access without the exact view permission', function () {
+    lookupPermissions(['view_any_kategori_berkas']);
+    $this->actingAs(User::factory()->create())->get('/master-data/kategori-berkas')->assertForbidden();
 });
 
 it('denies lookup access without view permission', function () {
