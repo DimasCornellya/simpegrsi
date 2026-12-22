@@ -13,10 +13,10 @@ Migrasi **belum selesai**. Filament belum dihapus dan tidak boleh dihapus sekara
 ## Status yang tercatat
 
 - Fondasi Inertia React sudah ada; Filament tetap aktif sebagai jembatan selama migrasi.
-- Inertia CRUD aktif untuk Agama, Bidang, Jabatan, Ruangan, Status Pegawai, Jenjang Pendidikan, Profesi, dan Kategori Berkas.
-- Kategori Berkas memakai permission `kategori::berkas` dan soft delete model yang ada.
-- Verifikasi terbaru: `php artisan test tests/Feature/LookupInertiaTest.php` — 6 tes / 25 assertions; `npm run build` lulus; `git diff --check` lulus. Tes masih ditandai deprecated akibat peringatan PHP/vendor.
-- Commit Agama dan enam lookup pertama: `42d6003` (sudah ada di `main`). Kategori Berkas merupakan lanjutan pada branch fitur.
+- Inertia CRUD aktif untuk Agama, Bidang, Jabatan, Ruangan, Status Pegawai, Jenjang Pendidikan, Profesi, Kategori Berkas, dan Dokumen Kepegawaian.
+- Kategori Berkas memakai permission `kategori::berkas` serta soft delete. Dokumen Kepegawaian memakai permission `dokumen::kepegawaian`, PDF maksimal 10 MB di private storage, dan endpoint unduh berotorisasi.
+- Verifikasi terbaru: `php artisan test tests/Feature/LookupInertiaTest.php` — 8 tes / 32 assertions; `npm run build` lulus; `git diff --check` lulus. Tes masih ditandai deprecated akibat PHP/vendor.
+- Fitur sebelumnya sudah di `main` pada `42d6003` (Agama + enam lookup) dan `17e3ab2` (Kategori Berkas). Dokumen Kepegawaian adalah slice lanjutan di branch `migration/inertia-dokumen-kepegawaian`.
 - Masih belum selesai: sisa menu master data (Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai), Master Gaji, user management, pegawai, payroll, auth/dashboard, penilaian kinerja, API parity, upgrade Laravel, penghapusan Filament.
 - Ada perubahan lokal lain yang tidak terkait pada working tree. Jangan sertakan dalam commit CRUD ini.
 - Full suite sebelumnya gagal 27 tes; test connection/factory belum ditriase. Sail dan Pint baseline juga belum terverifikasi ulang.

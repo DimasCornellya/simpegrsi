@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgamaController;
 use App\Http\Controllers\LookupController;
+use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipInsentifController;
@@ -23,6 +24,11 @@ Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('s
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
 
 Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
+    Route::get('/dokumen-kepegawaian', [DokumenKepegawaianController::class, 'index'])->name('dokumen-kepegawaian.index');
+    Route::post('/dokumen-kepegawaian', [DokumenKepegawaianController::class, 'store'])->name('dokumen-kepegawaian.store');
+    Route::put('/dokumen-kepegawaian/{dokumenKepegawaian}', [DokumenKepegawaianController::class, 'update'])->name('dokumen-kepegawaian.update');
+    Route::delete('/dokumen-kepegawaian/{dokumenKepegawaian}', [DokumenKepegawaianController::class, 'destroy'])->name('dokumen-kepegawaian.destroy');
+    Route::get('/dokumen-kepegawaian/{dokumenKepegawaian}/download', [DokumenKepegawaianController::class, 'download'])->name('dokumen-kepegawaian.download');
     Route::get('/agama', [AgamaController::class, 'index'])->name('agama.index');
     Route::post('/agama', [AgamaController::class, 'store'])->name('agama.store');
     Route::put('/agama/{agama}', [AgamaController::class, 'update'])->name('agama.update');

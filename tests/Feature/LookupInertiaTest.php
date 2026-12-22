@@ -2,6 +2,9 @@
 
 use App\Models\Bidang;
 use App\Models\KategoriBerkas;
+use App\Models\DokumenKepegawaian;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Pegawai;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,6 +77,38 @@ it('supports KategoriBerkas CRUD with exact Shield permissions and soft deletes'
 it('denies KategoriBerkas access without the exact view permission', function () {
     lookupPermissions(['view_any_kategori_berkas']);
     $this->actingAs(User::factory()->create())->get('/master-data/kategori-berkas')->assertForbidden();
+});
+
+it('lists protected Dokumen Kepegawaian with view permission', function () {
+    lookupPermissions(['view_any_dokumen::kepegawaian']);
+    $user = User::factory()->create();
+    $user->givePermissionTo('view_any_dokumen::kepegawaian');
+
+    $this->actingAs($user)->get('/master-data/dokumen-kepegawaian')->assertOk();
+});
+
+it('stores PDF uploads on private storage and authorizes downloads', function () {
+    Storage::fake('local');
+    $permissions = ['create_dokumen::kepegawaian', 'view_dokumen::kepegawaian'];
+    lookupPermissions($permissions);
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+
+    $this->actingAs($user)->post('/master-data/dokumen-kepegawaian', [
+        'nama_dokumen' => 'Pedoman',
+        'file' => UploadedFile::fake()->create('pedoman.pdf', 20, 'application/pdf'),
+    ])->assertRedirect();
+
+    $document = DokumenKepegawaian::firstOrFail();
+    expect($document->file_path)->toStartWith('dokumen_kepegawaian/');
+    Storage::disk('local')->assertExists($document->file_path);
+    $this->get("/master-data/dokumen-kepegawaian/{$document->id}/download")
+        ->assertOk()
+        ->assertDownload('pedoman.pdf');
+
+    $this->actingAs(User::factory()->create())
+        ->get("/master-data/dokumen-kepegawaian/{$document->id}/download")
+        ->assertForbidden();
 });
 
 it('denies lookup access without view permission', function () {
