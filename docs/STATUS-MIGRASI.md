@@ -10,7 +10,7 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 - Tiga layar potongan per pegawai memakai satu basis `EmployeeDeductionController` plus satu halaman `DeductionPegawai/Index`; konfigurasi per modul (model, kolom nominal, relasi opsi, permission) ada di subclass `PotonganPegawaiController`, `PotonganHonorPegawaiController`, `PotonganInsentifPegawaiController`.
 - Proses gaji bulanan pindah ke Inertia (`ProsesGaji/Index`) dengan kalkulasi diekstrak ke `App\Services\GajiDraftCalculator` (draf + simpan dalam satu transaksi); nilai selalu dihitung ulang di server saat menyimpan.
 - Proses finalisasi honor dan insentif pindah ke Inertia (`ProsesHonor/Index`, `ProsesInsentif/Index`) dengan logika di `App\Services\HonorFinalizationService` dan `App\Services\InsentifFinalizationService`; pratinjau draf per bulan/tahun lalu finalisasi dalam satu transaksi.
-- Belum: sinkronisasi presensi, verifikasi penilaian, halaman self-service, dashboard.
+- Sinkronisasi presensi (`SinkronisasiPresensi/Index`), riwayat penilaian pegawai (`PenilaianSaya/Index`), verifikasi penilaian (`VerifikasiPenilaian/Index`), riwayat self-service gaji/honor/insentif/THR, dashboard (`Dashboard/Index`) dan Data Diri (`DataDiri/Index`) sudah pindah ke Inertia.
 - Temuan bug lama: `total_honor` ditulis ke `gaji_bulanan` padahal kolomnya tidak ada dan tidak ada di `$fillable`.
 - Manajemen pengguna, peran (dengan pemilih permission), dan pengaturan aplikasi sudah pindah ke Inertia (`User/Index`, `Role/Index`, `Setting/Edit`).
 - THR tahunan, honor bulanan, dan insentif bulanan sudah punya layar Inertia (`Thr/Index`, `HonorBulanan/Index`, `InsentifBulanan/Index`); status/netto hanya diubah proses payroll, bukan dari form.
@@ -49,9 +49,12 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
 - Full suite kini hijau setelah trait `HasFactory` dipasang dan `RefreshDatabase` dipindah ke level file pada `tests/Unit/FactorySmokeTest.php`.
+- Tes Penilaian: `php artisan test tests/Feature/PenilaianInertiaTest.php --compact` — 5 tes, 39 assertions lulus.
+- Tes Dashboard/Data Diri: `php artisan test tests/Feature/DashboardDataDiriInertiaTest.php --compact` — 6 tes, 63 assertions lulus.
+- Commit terakhir: `b50a8c8 feat(migration): Add dashboard and personal data pages`.
 
 ## Batasan
 
 - Finalisasi payroll adalah alur berisiko: perlu tes formula, idempotensi updateOrCreate, transaksi/rollback, dan replacement detail sebelum migrasi.
-- Masih belum dipindahkan: sinkronisasi presensi, verifikasi penilaian, halaman self-service, dashboard.
+- Masih belum dipindahkan/parity: widget dashboard berupa tabel polos (tanpa grafik Chart.js), halaman edit relasi Pegawai, dan 32 Filament Resource belum punya padanan penuh.
 - Working tree berisi perubahan terdahulu yang belum di-commit. Jangan sertakan dalam commit tanpa inspeksi terpisah.
