@@ -8,6 +8,14 @@ use Illuminate\Support\Facades\Log;
 
 class PenilaianKinerjaController extends Controller {
     public function print(PenilaianKinerja $penilaianKinerja) {
+        abort_unless(
+            in_array(auth()->user()->no_induk, [
+                $penilaianKinerja->pegawai_no_induk,
+                $penilaianKinerja->penilai_no_induk,
+                $penilaianKinerja->mengetahui_no_induk,
+            ], true) || auth()->user()->can('view_penilaian::kinerja'),
+            403
+        );
         $penilaianKinerja->load(['pegawai', 'penilai', 'mengetahui', 'details.item.master']);
         $detailsByCategory = $penilaianKinerja->details->groupBy('item.master.id');
 

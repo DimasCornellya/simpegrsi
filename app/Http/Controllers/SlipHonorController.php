@@ -12,6 +12,7 @@ class SlipHonorController extends Controller {
     public function cetak($id) {
         $namaBendahara = app(KaidoSetting::class)->nama_bendahara ?? '(...............................)';
         $slip = SlipHonor::with(['pegawai', 'detailSlipHonor', 'riwayatPotonganHonor'])->findOrFail($id);
+        abort_unless(auth()->user()->no_induk === $slip->no_induk || auth()->user()->can('view_slip::honor'), 403);
         $qr_code_link = null;
         try {
             $response = Http::get('https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode(route('slip-honor.cetak', $id)));

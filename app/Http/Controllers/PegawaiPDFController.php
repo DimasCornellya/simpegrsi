@@ -10,6 +10,7 @@ class PegawaiPDFController extends Controller {
         $pegawai = Pegawai::with(['jabatan_pdf', 'agama_pdf', 'status_pegawai_pdf', 'ruangan_pdf'])
             ->where('no_induk', $id)
             ->firstOrFail();
+        abort_unless(auth()->user()->no_induk === $pegawai->no_induk || auth()->user()->can('view_pegawai'), 403);
 
         $pdf = Pdf::loadView('pdf.pegawai', compact('pegawai'));
 

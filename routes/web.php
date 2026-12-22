@@ -12,6 +12,8 @@ use App\Http\Controllers\SlipInsentifController;
 use App\Http\Controllers\SlipHonorController;
 use App\Http\Controllers\SlipThrController;
 use App\Http\Controllers\PenilaianKinerjaController;
+use App\Http\Controllers\RiwayatGajiController;
+use App\Http\Controllers\RiwayatBenefitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf')->middleware('auth');
@@ -25,6 +27,13 @@ Route::get('/slip-honor/{id}/cetak', [SlipHonorController::class, 'cetak'])->nam
 Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('slip-thr.cetak')->middleware('auth');
 
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/riwayat-gaji-saya', [RiwayatGajiController::class, 'index'])->name('riwayat-gaji-saya.index');
+    Route::get('/riwayat-honor-saya', [RiwayatBenefitController::class, 'honor'])->name('riwayat-honor-saya.index');
+    Route::get('/riwayat-insentif-saya', [RiwayatBenefitController::class, 'insentif'])->name('riwayat-insentif-saya.index');
+    Route::get('/riwayat-thr-saya', [RiwayatBenefitController::class, 'thr'])->name('riwayat-thr-saya.index');
+});
 
 Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
     Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai.index');

@@ -14,6 +14,7 @@ class SlipInsentifController extends Controller
         $namaBendahara = app(KaidoSetting::class)->nama_bendahara ?? '(...............................)';
 
         $insentif = InsentifBulanan::with(['pegawai', 'riwayatPotonganInsentif'])->findOrFail($id);
+        abort_unless(auth()->user()->no_induk === $insentif->no_induk || auth()->user()->can('view_slip::insentif'), 403);
 
         $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode(route('slip-insentif.cetak', $id));
         $qr_code_link = null;

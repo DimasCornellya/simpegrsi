@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rupadana\ApiService\Contracts\HasAllowedFields;
@@ -11,7 +12,7 @@ use Spatie\QueryBuilder\AllowedFilter;
 
 class GajiBulanan extends Model implements HasAllowedFields, HasAllowedFilters, HasAllowedSorts, HasAllowedIncludes
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table      = 'gaji_bulanan';
     protected $primaryKey = 'id_gaji_bulanan';

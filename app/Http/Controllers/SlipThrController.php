@@ -10,6 +10,7 @@ class SlipThrController extends Controller {
     public function cetak($id) {
         $namaBendahara = app(KaidoSetting::class)->nama_bendahara ?? '(...............................)';
         $thr           = ThrTahunan::with('pegawai')->findOrFail($id);
+        abort_unless(auth()->user()->no_induk === $thr->no_induk || auth()->user()->can('view_thr::tahunan'), 403);
         $qr_code_link  = null;
 
         try {

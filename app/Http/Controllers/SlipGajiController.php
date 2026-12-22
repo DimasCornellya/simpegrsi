@@ -15,6 +15,7 @@ class SlipGajiController extends Controller
         $namaBendahara = app(KaidoSetting::class)->nama_bendahara ?? '(...............................)';
 
         $gaji = GajiBulanan::with(['pegawai', 'detailPotongan'])->findOrFail($id);
+        abort_unless(auth()->user()->no_induk === $gaji->no_induk || auth()->user()->can('view_gaji::bulanan'), 403);
 
         $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode(url('/slip-gaji/' . $id . '/cetak'));
         $qr_code_link = null;
