@@ -1,21 +1,23 @@
 <?php
 
 use App\Http\Controllers\AgamaController;
+use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\GajiPokokController;
 use App\Http\Controllers\LookupController;
-use App\Http\Controllers\DokumenKepegawaianController;
-use App\Http\Controllers\SasaranKinerjaController;
-use App\Http\Controllers\TunjanganPegawaiController;
-use App\Http\Controllers\PemetaanPenilaiController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiPDFController;
-use App\Http\Controllers\SlipGajiController;
-use App\Http\Controllers\SlipInsentifController;
-use App\Http\Controllers\SlipHonorController;
-use App\Http\Controllers\SlipThrController;
+use App\Http\Controllers\PemetaanPenilaiController;
 use App\Http\Controllers\PenilaianKinerjaController;
-use App\Http\Controllers\RiwayatGajiController;
+use App\Http\Controllers\PotonganController;
+use App\Http\Controllers\PotonganPegawaiController;
 use App\Http\Controllers\RiwayatBenefitController;
+use App\Http\Controllers\RiwayatGajiController;
+use App\Http\Controllers\SasaranKinerjaController;
+use App\Http\Controllers\SlipGajiController;
+use App\Http\Controllers\SlipHonorController;
+use App\Http\Controllers\SlipInsentifController;
+use App\Http\Controllers\SlipThrController;
+use App\Http\Controllers\TunjanganPegawaiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf')->middleware('auth');
@@ -42,6 +44,14 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
     Route::post('/gaji-pokok', [GajiPokokController::class, 'store'])->name('gaji-pokok.store');
     Route::put('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'update'])->name('gaji-pokok.update');
     Route::delete('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'destroy'])->name('gaji-pokok.destroy');
+    Route::get('/potongan', [PotonganController::class, 'index'])->name('potongan.index');
+    Route::post('/potongan', [PotonganController::class, 'store'])->name('potongan.store');
+    Route::put('/potongan/{potongan}', [PotonganController::class, 'update'])->name('potongan.update');
+    Route::delete('/potongan/{potongan}', [PotonganController::class, 'destroy'])->name('potongan.destroy');
+    Route::get('/potongan-pegawai', [PotonganPegawaiController::class, 'index'])->name('potongan-pegawai.index');
+    Route::post('/potongan-pegawai', [PotonganPegawaiController::class, 'store'])->name('potongan-pegawai.store');
+    Route::put('/potongan-pegawai/{potonganPegawai}', [PotonganPegawaiController::class, 'update'])->name('potongan-pegawai.update');
+    Route::delete('/potongan-pegawai/{potonganPegawai}', [PotonganPegawaiController::class, 'destroy'])->name('potongan-pegawai.destroy');
     Route::get('/tunjangan-pegawai', [TunjanganPegawaiController::class, 'index'])->name('tunjangan-pegawai.index');
     Route::post('/tunjangan-pegawai', [TunjanganPegawaiController::class, 'store'])->name('tunjangan-pegawai.store');
     Route::put('/tunjangan-pegawai/{tunjanganPegawai}', [TunjanganPegawaiController::class, 'update'])->name('tunjangan-pegawai.update');
