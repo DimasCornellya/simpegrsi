@@ -14,6 +14,14 @@ use App\Models\Ruangan;
 use App\Models\StatusPegawai;
 use App\Models\Village;
 use App\Models\Agama;
+use App\Models\Berkas;
+use App\Models\RiwayatAnak;
+use App\Models\RiwayatDiklat;
+use App\Models\RiwayatPendidikan;
+use App\Models\RiwayatPernikahan;
+use App\Models\Skkenaikan;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\PegawaiExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -43,7 +51,7 @@ class PegawaiController extends Controller
                 'jabatan' => Jabatan::orderBy('nama_jabatan')->get(['id_jabatan as id', 'nama_jabatan as nama']),
                 'status' => StatusPegawai::orderBy('nama_status_pegawai')->get(['id_status_pegawai as id', 'nama_status_pegawai as nama']),
             ],
-            'can' => ['create' => $user->can('create', Pegawai::class), 'update' => $user->can('update_pegawai'), 'delete' => $user->can('delete_pegawai')],
+            'can' => ['create' => $user->can('create', Pegawai::class), 'update' => $user->can('update_pegawai'), 'delete' => $user->can('delete_pegawai'), 'view' => $user->can('view_any_pegawai')],
         ]);
     }
 
@@ -68,7 +76,7 @@ class PegawaiController extends Controller
     {
         Gate::authorize('update', $pegawai);
 
-        return Inertia::render('Pegawai/Form', ['employee' => $pegawai, 'options' => $this->options()]);
+        return Inertia::render('Pegawai/Form', ['employee' => $pegawai, 'options' => $this->options(), 'relations' => $this->relations($pegawai)]);
     }
 
     public function update(Request $request, Pegawai $pegawai): RedirectResponse
@@ -92,10 +100,55 @@ class PegawaiController extends Controller
         return back();
     }
 
+    private const PEGAWAI_RELATIONS = ['berkas', 'riwayat_anak', 'riwayat_diklat', 'riwayat_pendidikan', 'riwayat_pernikahan', 'sk_kenaikan'];
+
+    private function relations(Pegawai $pegawai): array
+    {
+        return collect(self::PEGAWAI_RELATIONS)->mapWithKeys(fn ($name) => [$name => $pegawai->{$name}()->get()])->all();
+    }
+
+    public function saveRelation(Request $request, Pegawai $pegawai, string $relation): RedirectResponse
+    {
+        Gate::authorize('update', $pegawai);
+        $config = [
+            'berkas' => [Berkas::class, ['id_kategori_berkas' => 'required|exists:kategori_berkas,id_kategori_berkas', 'nama_berkas' => 'required|string|max:255', 'expired_at' => 'nullable|date', 'file' => 'required|file|mimes:pdf,jpg,jpeg,png']],
+            'riwayat_anak' => [RiwayatAnak::class, ['nama_anak' => 'required|string|max:255', 'jk_anak' => 'required|in:L,P', 'kab_lahir' => 'required|string|max:255', 'tgl_lahir' => 'required|date', 'status' => 'required|in:Anak Kandung,Anak Angkat']],
+            'riwayat_diklat' => [RiwayatDiklat::class, ['nama_diklat' => 'required|string|max:255', 'penyelenggara' => 'required|string|max:255', 'tahun_diklat' => 'required|digits:4']],
+            'riwayat_pendidikan' => [RiwayatPendidikan::class, ['jenjang' => 'required|in:SD,SLTP,SLTA,D1,D2,D3,D4,S1,S2,S3,Profesi,Spesialis,Sub Spesialis', 'jurusan' => 'required|string|max:255', 'lembaga' => 'required|string|max:255', 'tahun_lulus' => ['required', 'integer', 'min:1900', 'max:'.date('Y')]]],
+            'riwayat_pernikahan' => [RiwayatPernikahan::class, ['nama_lengkap' => 'required|string|max:255', 'kab_lahir' => 'required|string|max:255', 'tgl_lahir' => 'required|date', 'pekerjaan' => 'required|string|max:255', 'tgl_menikah' => 'required|date', 'pendidikan_terakhir' => 'required|string|max:255']],
+            'sk_kenaikan' => [Skkenaikan::class, ['nama_berkas' => 'required|string|max:255', 'tgl_kenaikan_berikutnya' => 'required|date', 'file' => 'required|file|mimes:pdf|max:1024']],
+        ];
+        abort_unless(isset($config[$relation]), 404);
+        [$model, $rules] = $config[$relation];
+        $data = $request->validate($rules);
+        if ($request->hasFile('file')) $data['file'] = $request->file('file')->store($relation === 'sk_kenaikan' ? 'sk_kenaikan' : 'berkas', 'public');
+        $data['no_induk'] = $pegawai->no_induk;
+        $model::create($data);
+        return back();
+    }
+
+    public function deleteRelation(Pegawai $pegawai, string $relation, int $id): RedirectResponse
+    {
+        Gate::authorize('update', $pegawai);
+        $models = ['berkas' => Berkas::class, 'riwayat_anak' => RiwayatAnak::class, 'riwayat_diklat' => RiwayatDiklat::class, 'riwayat_pendidikan' => RiwayatPendidikan::class, 'riwayat_pernikahan' => RiwayatPernikahan::class, 'sk_kenaikan' => Skkenaikan::class];
+        abort_unless(isset($models[$relation]), 404);
+        $record = $models[$relation]::where('no_induk', $pegawai->no_induk)->findOrFail($id);
+        if (in_array($relation, ['berkas', 'sk_kenaikan'], true) && $record->file) Storage::disk('public')->delete($record->file);
+        $record->delete();
+        return back();
+    }
+
+    public function export()
+    {
+        Gate::authorize('viewAny', Pegawai::class);
+        return Excel::download(new PegawaiExport, 'pegawai.xlsx');
+    }
+
     private function options(): array
     {
         return [
             'province' => Province::orderBy('name')->get(['id', 'name']),
+            'kategoriBerkas' => \App\Models\KategoriBerkas::orderBy('nama_kategori_berkas')->get(['id_kategori_berkas as id', 'nama_kategori_berkas as nama']),
             'agama' => Agama::orderBy('nama_agama')->get(['id_agama as id', 'nama_agama as nama']),
             'jenjang' => JenjangPendidikan::orderBy('nama_jenjang_pendidikan')->get(['id_jenjang_pendidikan as id', 'nama_jenjang_pendidikan as nama']),
             'profesi' => Profesi::orderBy('nama_profesi')->get(['id_profesi as id', 'nama_profesi as nama']),

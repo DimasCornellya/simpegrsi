@@ -33,6 +33,9 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
     Route::get('/pegawai/{pegawai}/edit', [PegawaiController::class, 'edit'])->name('pegawai.edit');
     Route::put('/pegawai/{pegawai}', [PegawaiController::class, 'update'])->name('pegawai.update');
     Route::delete('/pegawai/{pegawai}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
+    Route::get('/pegawai/export', [PegawaiController::class, 'export'])->name('pegawai.export');
+    Route::post('/pegawai/{pegawai}/relations/{relation}', [PegawaiController::class, 'saveRelation'])->name('pegawai.relations.store');
+    Route::delete('/pegawai/{pegawai}/relations/{relation}/{id}', [PegawaiController::class, 'deleteRelation'])->name('pegawai.relations.destroy');
     Route::get('/pemetaan-penilai', [PemetaanPenilaiController::class, 'index'])->name('pemetaan-penilai.index');
     Route::post('/pemetaan-penilai', [PemetaanPenilaiController::class, 'store'])->name('pemetaan-penilai.store');
     Route::put('/pemetaan-penilai/{pemetaanPenilai}', [PemetaanPenilaiController::class, 'update'])->name('pemetaan-penilai.update');

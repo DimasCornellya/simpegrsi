@@ -7,7 +7,7 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 
 - Migrasi belum selesai. Laravel 12 dan Filament 3 tetap aktif untuk menu yang belum dipindahkan.
 - Inertia CRUD tersedia untuk Agama, Bidang, Jabatan, Ruangan, Status Pegawai, Jenjang Pendidikan, Profesi, Kategori Berkas, Dokumen Kepegawaian, Sasaran Kinerja, dan Pemetaan Penilai.
-- Pegawai: Inertia menyediakan daftar berhalaman dengan pencarian/filter, formulir data lengkap termasuk alamat administratif berjenjang, validasi server, foto, dan CRUD berizin. Relasi enam tabel berkas/riwayat serta ekspor Excel belum dipindah; Filament tetap dipertahankan untuk fungsi tersebut sampai slice berikutnya.
+- Pegawai: Inertia menyediakan daftar berhalaman dengan pencarian/filter, formulir data lengkap termasuk alamat administratif berjenjang, validasi server, foto, dan CRUD berizin. Slice saat ini menambahkan input/hapus untuk enam relasi berkas/riwayat dan ekspor Excel. Filament tetap dipertahankan; UI relasi belum mendukung edit record dan akses unduh berkas belum diverifikasi.
 - Kategori Berkas: permission `kategori::berkas`, soft delete.
 - Dokumen Kepegawaian: permission `dokumen::kepegawaian`, PDF hingga 10 MB pada private storage, unduhan terotorisasi.
 - Sasaran Kinerja: permission `sasaran::kinerja`, bobot 0–100, penghapusan ditolak jika sasaran masih punya item penilaian.
@@ -16,7 +16,7 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 
 ## Verifikasi
 
-Terakhir dijalankan `php artisan test tests/Feature/LookupInertiaTest.php` (11 tes, 62 assertions), `npm run build`, dan `git diff --check`. Semuanya lulus; Pest/PHP melaporkan deprecation dari dependency, bukan kegagalan tes.
+Pemeriksaan terbaru: `php artisan test tests/Feature/PegawaiRelationInertiaTest.php tests/Feature/PegawaiExportInertiaTest.php tests/Feature/LookupInertiaTest.php` lulus (15 tes, 74 assertions), `npm run build` dan `git diff --check` lulus. Pest/PHP melaporkan deprecation dari dependency, bukan kegagalan tes.
 
 ## Commit dan kelanjutan
 
