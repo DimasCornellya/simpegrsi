@@ -3,5 +3,6 @@
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\Filament\AdminPanelProvider::class,
-    \SocialiteProviders\Manager\ServiceProvider::class, // add
+    App\Providers\FortifyServiceProvider::class,
+    SocialiteProviders\Manager\ServiceProvider::class,
 ];
