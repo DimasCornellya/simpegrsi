@@ -4,68 +4,46 @@ project: simpegrsi
 updated: 2026-12-22
 ---
 
-# Roadmap Migrasi SIMPEG
+# Roadmap Migrasi SIMPEG: Laravel 13 & Inertia.js + React
 
-## Target versi
+## Status Aktual (22 Desember 2026)
 
-Per 22 Desember 2026, target Laravel terbaru adalah **Laravel 13**, dirilis 17 Maret 2026. Laravel 13 membutuhkan PHP **8.3+**. Proyek saat ini memakai Laravel `^12.0`, PHP `^8.2`, dan Filament `^3.2` (lihat `composer.json`). Validasi ulang halaman rilis resmi sebelum mulai karena versi/framework dan kompatibilitas paket dapat berubah.
+Ini adalah roadmap migrasi, bukan bukti bahwa aplikasi sudah termigrasi. Saat ini `composer.json` masih memakai Laravel `^12.0` dan paket Filament 3; `app/Filament/` tetap ada. Jadi belum ada cutover ke Inertia/React dan Filament belum dapat dihapus dengan aman. Hapus Filament hanya di Part 7 sesudah seluruh menu/fungsi pengganti selesai dan parity test, suite test, Pint, serta build lulus.
 
-Sumber: [Laravel 13 Release Notes](https://laravel.com/docs/13.x/releases).
+## Target Arsitektur
 
-## Prinsip
+- **Backend:** PHP `^8.3` (lokal terdeteksi `8.5.0`, Sail `8.4`), **Laravel `^13.0`**, **Pest `^4.0`**.
+- **Frontend:** **Inertia.js v2** (`inertiajs/inertia-laravel` + `@inertiajs/react`), **React 18/19**, **Tailwind CSS**, **Vite**.
+- **UI Lama:** **Filament 3** dan seluruh pluginnya dihapus dan digantikan secara terstruktur.
 
-- Upgrade Laravel dan migrasi UI adalah dua pekerjaan terpisah; upgrade backend dahulu, migrasi Filament ke Inertia + React setelah kondisi stabil.
-- Pertahankan Filament sampai pengganti untuk alur/menu terkait teruji dan siap digunakan.
-- Jaga aturan bisnis, data, URL, otorisasi, dan integrasi API. Jangan melakukan perubahan database destruktif.
-- Setiap menu dinyatakan selesai setelah alur pengguna dan tindakan datanya benar-benar diuji, bukan hanya halaman tampil.
+## Prinsip Kerja (Senior Engineering & TDD)
 
-## Tahapan upgrade Laravel 12 → 13
+1. **Test-First (TDD) pada Setiap Task:**
+   - Pelajari implementasi lama (Filament Resource/Page, Model, Policy, Controller) untuk memahami aturan bisnis.
+   - Tulis **Unit Test** (untuk kalkulasi murni/service/aturan bisnis) dan **Feature Test** (untuk HTTP, otorisasi policy, validasi, transaksi DB, dan props Inertia) hingga berstatus **RED**.
+   - Implementasikan kode seminimal dan sebersih mungkin hingga tes berstatus **GREEN**.
+   - Pastikan tidak ada regresi dengan menjalankan suite tes dan build produksi.
+2. **Keamanan & Otorisasi Server-Side:**
+   - Semua endpoint Inertia, aksi mutasi, download file, dan cetak PDF wajib memeriksa autentikasi dan otorisasi (`Policy` / `Gate` / Spatie Permission) di server.
+   - Ditemukan celah pada baseline: beberapa route cetak PDF/slip di `routes/web.php` belum dilindungi middleware `auth` maupun `Policy`. Ini wajib ditutup di Part 1.
+3. **Integritas Data Finansial:**
+   - Proses finalisasi Gaji, Honor, Insentif, dan THR wajib dibungkus `DB::transaction()` dengan validasi anti-duplikasi periode dan uji rollback.
+4. **Kebersihan Dependensi:**
+   - Paket yang menghambat Laravel 13 atau terikat erat ke Filament diganti dengan paket standar Laravel atau implementasi native yang ringan dan mudah dirawat.
 
-1. **Inventarisasi dan baseline**
-   - Catat versi PHP/Composer di semua lingkungan, ekstensi PHP, database, queue/cache/session, dan cara deploy.
-   - Jalankan suite tes dan build frontend; simpan hasil baseline.
-   - Inventarisasi semua paket Composer, khususnya paket Filament 3 dan plugin pihak ketiga. Catat versi terbaru yang mendukung Laravel 13/PHP 8.3.
-2. **Siapkan runtime**
-   - Naikkan PHP lokal, CI, Docker, staging, dan produksi ke versi 8.3+ yang didukung dependency.
-   - Pastikan ekstensi PHP serta image/container dan konfigurasi worker cocok. Jangan lanjut sebelum semua lingkungan target konsisten.
-3. **Upgrade dependency di branch khusus**
-   - Baca panduan upgrade resmi Laravel 13 dan panduan upgrade paket masing-masing.
-   - Ubah constraint Laravel dan paket yang perlu secara terarah; perbarui lockfile dengan Composer.
-   - Jangan menjalankan `composer update` tanpa meninjau dampak versi dan lockfile.
-   - Jika paket Filament 3 yang digunakan belum kompatibel, pertahankan versi Laravel 12 sampai ada rencana kompatibilitas yang terverifikasi; jangan memaksakan upgrade major.
-4. **Perbaiki kompatibilitas**
-   - Tinjau perubahan breaking dari Laravel 13 dan catatan tiap paket.
-   - Jalankan tes dan perbaiki kompatibilitas aplikasi, konfigurasi, middleware, auth, queue, storage, mail, dan API seperlunya.
-   - Pastikan migration lama masih aman; jangan menjalankan migrasi destruktif pada data produksi.
-5. **Verifikasi staging**
-   - Jalankan `php artisan test`, `npm run build`, pemeriksaan Pint, dan smoke test staging.
-   - Uji login/logout, role/permission, seluruh menu penting, CRUD, ekspor/impor, unggah/unduh, payroll/honor/insentif, penilaian, PDF, serta API yang terdampak.
-   - Uji backup dan prosedur rollback sebelum rilis.
-6. **Rilis dan observasi**
-   - Deploy dengan backup database dan artefak versi sebelumnya tersedia.
-   - Jalankan smoke test pascadeploy dan pantau log/error/queue.
-   - Jika ada kegagalan kritis, rollback aplikasi sesuai prosedur; jangan mencoba downgrade database secara spekulatif.
+## Peta 7 Part Migrasi
 
-## Tahapan migrasi Filament 3 → Inertia + React
-
-1. Buat inventaris per halaman/resource/widget/action dari `app/Filament/`, termasuk route, izin, validasi, relasi, filter, tabel, form, export/import, dan state.
-2. Tentukan pola UI dan route Inertia/React yang konsisten. Gunakan komponen/dependensi yang sudah tersedia; tambah paket hanya jika dibutuhkan dan disetujui.
-3. Migrasikan satu alur/menu dalam satu irisan vertikal: route/controller, otorisasi server, validasi, page React, dan tes.
-4. Uji role yang berhak dan tidak berhak, validasi/error/loading/empty state, aksi CRUD, dan dampak database.
-5. Jalankan alur lama dan baru berdampingan bila memungkinkan; pertahankan Filament sebagai fallback sampai penerimaan menu selesai.
-6. Pindahkan traffic/menu setelah parity terverifikasi. Hapus kode Filament hanya setelah tidak ada route, permission, integration, atau pengguna yang bergantung padanya.
-
-## Gate penerimaan per menu
-
-- Route dan navigasi konsisten, termasuk URL lama/redirect bila perlu.
-- Otorisasi dan validasi ditegakkan di server, bukan hanya disembunyikan di UI.
-- Semua operasi dan aturan bisnis yang ada bekerja; error tidak menyebabkan data hilang/parsial.
-- Loading, empty, success, dan error state tersedia; layout bisa dipakai pada ukuran layar relevan.
-- Tes otomatis dan smoke test tercatat, termasuk skenario tanpa izin dan data batas.
-
-## Belum diputuskan
-
-- Versi PHP target tepat, setelah matriks kompatibilitas seluruh paket diketahui.
-- Jadwal upgrade dan rilis.
-- Strategi navigasi/parity serta urutan menu untuk migrasi Inertia.
-- Paket Inertia/React dan versi frontend yang akan dipilih setelah audit dependency.
+1. **Part 1 — Baseline, Testing Domain & Pengamanan Route**
+   Memperbaiki baseline tes dan Vite/Rollup, menyiapkan `Factory` untuk model inti, menulis Unit Test kalkulasi payroll/honor/insentif/penilaian, serta menutup celah auth/policy pada route PDF.
+2. **Part 2 — Penghapusan Filament, Penggantian Paket & Upgrade Laravel 13**
+   Memindahkan logika bisnis/API yang masih menempel di `app/Filament/` ke `app/Services/` dan `app/Http/Controllers/Api/`, menghapus paket Filament, memperbarui dependensi non-Filament, dan menaikkan framework ke Laravel 13 + Pest 4.
+3. **Part 3 — Fondasi Inertia.js + React, Auth & Dashboard**
+   Menyiapkan shell Inertia + React + Tailwind, middleware shared props (`auth.user`, `permissions`, `settings`, `flash`), halaman Auth (Login, Register, Reset Password, 2FA, Google SSO, Profile), serta Dashboard dan 12 Widgets.
+4. **Part 4 — Modul Master Data, Master Gaji & User Management**
+   Memigrasikan pengelolaan Users, Roles & Permissions (Spatie), Pengaturan Aplikasi (`KaidoSetting`), Impersonate, 11 menu Master Data, dan 6 menu Master Gaji.
+5. **Part 5 — Modul Kepegawaian & Dokumen**
+   Memigrasikan CRUD Pegawai beserta 6 relasi riwayat (Berkas, Pendidikan, Diklat, Pernikahan, Anak, SK Kenaikan), halaman Data Diri mandiri, Dokumen Kepegawaian, Export Excel/PDF Pegawai.
+6. **Part 6 — Modul Penggajian, Honor, Insentif, THR & Potongan**
+   Memigrasikan Sinkronisasi Presensi, Proses Finalisasi Gaji/Honor/Insentif (draft, edit inline, export draft, finalisasi), Tunjangan, Potongan, PPh21, THR Tahunan, Slip PDF, dan halaman Riwayat Saya untuk pegawai.
+7. **Part 7 — Penilaian Kinerja, API Parity & Cutover Final**
+   Memigrasikan Penilaian Kinerja, Verifikasi Penilaian, Penilaian Saya, memastikan parity REST API Sanctum & OpenAPI (Scramble), membersihkan sisa file/config Filament, dan menjalankan verifikasi E2E penuh.

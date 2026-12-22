@@ -1,75 +1,122 @@
 ---
-title: Inventaris Migrasi SIMPEG
+title: Inventaris Lengkap Fitur & Menu SIMPEG
 project: simpegrsi
 updated: 2026-12-22
-status: Step 1 selesai — baseline dan scope tercatat; dependency upgrade belum dimulai
+status: Selesai diaudit — siap menjadi acuan migrasi per Part
 ---
 
-# Step 1 — Baseline dan inventaris migrasi
+# Inventaris Migrasi SIMPEG
 
-Step ini hanya baca kode, catat baseline, dan petakan scope. Belum ada dependency, kode aplikasi, atau database yang dimigrasikan.
+Dokumen ini memetakan seluruh komponen aplikasi saat ini agar tidak ada fitur, relasi, permission, ekspor/impor, PDF, maupun endpoint API yang terlewat saat Filament dihapus dan digantikan dengan Inertia.js + React.
 
-## Baseline teramati
+---
 
-- Laravel terpasang `12.20.0`; Filament `3.3.33`; root Composer constraint: PHP `^8.2`, Laravel `^12.0`, Filament `^3.2`.
-- PHP lokal `8.5.0`; Node.js lokal `22.23.5`; Docker Compose Sail runtime PHP `8.4`. Runtime staging/produksi dan CI belum diketahui.
-- Filament tercatat: 32 Resource, 14 Page, 12 Widget. Belum ada React/Inertia dependency atau page; `resources/js/app.js` hanya memuat bootstrap.
-- Struktur: 48 model, 66 migration, 30+ policy, controllers PDF/slip/API, layanan sinkronisasi presensi. Tes yang ada hanya contoh Unit/Feature.
-- Git: repo baru; banyak file proyek masih staged dari setup awal. Jangan reset staging, commit, atau push tanpa instruksi eksplisit.
+## 1. Ringkasan Baseline Teramati
 
-## Hasil tes baseline
+- **Framework Saat Ini:** Laravel `12.20.0`, PHP constraint `^8.2` (lokal `8.5.0`, Sail `8.4`), Filament `3.3.33`.
+- **Database:** 66 file migrasi, 48 Model Eloquent, 14 Seeder (+ 4 CSV wilayah), 1 Settings (`KaidoSetting`), 1 Factory (`UserFactory`).
+- **Otorisasi:** `spatie/laravel-permission` dengan 32 Policy di `app/Policies/`.
+- **Filament Components:** 32 Resource, 14 Page, 12 Widget, 7 RelationManager, 4 ApiService, 3 Importer, 2 Filament Exporter.
+- **Non-Filament Assets:** 6 PDF Controller (`barryvdh/laravel-dompdf`), 3 Draft Excel Export (`app/Exports/`), 1 Service (`PresensiService`), 1 Auth API Controller (`Api/AuthController`).
+- **Masalah Baseline yang Ditemukan:**
+  1. `tests/Feature/ExampleTest.php` gagal (`GET /` mengembalikan 302 redirect ke login, bukan 200).
+  2. `npm run build` gagal karena binary native Rollup tidak ada di `node_modules` (perlu `npm ci` bersih).
+  3. 5 dari 6 route PDF/slip di `routes/web.php` belum memiliki middleware `auth` maupun pengecekan Policy (risiko IDOR).
+  4. `GajiBulananController::generateWithPeriod` masih ada namun pemanggilannya di-comment di `ListGajiBulanans.php` (proses dipindahkan ke `ProsesGajiBulanan`).
 
-- `php artisan test --compact`: gagal pada `tests/Feature/ExampleTest.php`: `/` memberi 302 ke login, test mengharapkan 200. Ini baseline route/test mismatch, bukan bukti upgrade merusak route.
-- `npm run build`: gagal karena `rollup/dist/native` tidak ditemukan di `node_modules`. Investigasi instalasi lockfile dan platform pada step frontend; jangan mengganti dependency berdasarkan error ini saja.
-- PHP 8.5 menampilkan deprecation PDO MySQL SSL option dari framework/config, dan Reflection `setAccessible()` dari Pest/Collision. Tidak menghentikan perintah baseline; klasifikasikan setelah update dependency.
+---
 
-## Blocker Laravel 13
+## 2. Pemetaan Menu & Fitur per Modul (Target Part)
 
-- Laravel 13 membutuhkan PHP 8.3+ menurut release notes. PHP lokal dan Sail runtime memenuhi minimum; versi produksi perlu dikonfirmasi.
-- `composer.json` memaksa Laravel `^12.0`; Filament 3/plugin constraints perlu diperiksa. Filament dan semua plugin terkait harus di-upgrade kompatibel atau baru dihapus setelah seluruh menu dan feature selesai diganti.
-- Jangan beralih ke Filament 4 semata-mata untuk memenuhi Laravel 13 tanpa audit migrasi; tujuan target tetap menghapus Filament setelah tiap part Inertia diterima.
-- Tidak ada dependency changes dalam Step 1. Dry-run dependency solver dan pengecekan metadata paket ditetapkan untuk Step 2.
+### A. Auth, Dashboard & Widgets (Target: Part 3)
+| Komponen Lama | Lokasi | Fungsi & Catatan |
+| :--- | :--- | :--- |
+| `Login` (Page) | `app/Filament/Pages/Login.php` | Rate limit 5x, deteksi user SSO tanpa password, toggle via `KaidoSetting` (`login_enabled`, `registration_enabled`, `password_reset_enabled`, `sso_enabled`) |
+| `BreezyCore` (My Profile & 2FA) | `AdminPanelProvider.php` | Edit profil, upload avatar (`public/avatars`), Two-Factor Authentication |
+| `FilamentSocialitePlugin` | `AdminPanelProvider.php` | Login & auto-register via Google OAuth |
+| `Dashboard` (Page) | `app/Filament/Pages/Dashboard.php` | Halaman utama setelah login |
+| 12 Widgets | `app/Filament/Widgets/*.php` | `Welcome`, `StatsOverview`, `Ruangan`, `JenjangPendidikan`, `StatusPegawaiChart`, `Profesi`, `DokumenKadaluarsa` (<3 bln), `KenaikanBerkala` (<18 bln), `Pensiun` (thn depan), `PendapatanPegawaiChart` (12 bln), `KinerjaPegawaiChart` (12 bln), `DokumenKepegawaianWidget` |
 
-## Entry points dan kontrol akses
+### B. User Management & Sistem (Target: Part 4)
+| Komponen Lama | Model | Fungsi & Catatan |
+| :--- | :--- | :--- |
+| `UserResource` | `User` | CRUD, View, filter `roles`, action `Set Role`, Export Excel (`UserExporter`), Impersonate user |
+| `RoleResource` | `Role` (Spatie) | CRUD, View, matrix permission per resource/page |
+| `ManageSetting` | `KaidoSetting` | Form setting: `site_name`, `nama_bendahara`, `site_active`, `registration_enabled`, `login_enabled`, `password_reset_enabled`, `sso_enabled` |
 
-- Panel, prefix `/admin`, menu group, discovery, auth/session/CSRF, Shield, Breezy/2FA, Themes, Google SSO, API Service: `app/Providers/Filament/AdminPanelProvider.php`.
-- Root dan `/login` redirect ke Filament; PDF/slip/print berada di `routes/web.php`. API `/api/user` memakai Sanctum di `routes/api.php`.
-- Policy tersedia di `app/Policies/`. Inertia controller harus menegakkan policy/ownership pada server, meskipun navigasi menu menyembunyikan opsi.
-- `User::canAccessPanel()` bersifat permissive; tidak boleh dianggap sebagai authorization pengganti permission spesifik.
+### C. Master Data — 11 Menu (Target: Part 4)
+| Komponen Lama | Model | Fungsi Khusus |
+| :--- | :--- | :--- |
+| `AgamaResource` | `Agama` | CRUD + Bulk Delete |
+| `BidangResource` | `Bidang` | CRUD + Bulk Delete |
+| `JabatanResource` | `Jabatan` | CRUD + Bulk Delete |
+| `JenjangPendidikanResource` | `JenjangPendidikan` | CRUD + Bulk Delete |
+| `ProfesiResource` | `Profesi` | CRUD + Bulk Delete |
+| `RuanganResource` | `Ruangan` | CRUD + Bulk Delete |
+| `StatusPegawaiResource` | `StatusPegawai` | CRUD + Bulk Delete |
+| `KategoriBerkasResource` | `KategoriBerkas` | CRUD + Bulk Delete |
+| `DokumenKepegawaianResource` | `DokumenKepegawaian` | CRUD + Download file dokumen + Bulk Delete |
+| `PemetaanPenilaiResource` | `PemetaanPenilai` | CRUD via modal, filter `penilai.nama_lengkap` |
+| `SasaranKinerjaResource` | `MasterSasaranKinerja` | CRUD + `ItemsRelationManager` (`ItemSasaranKinerja`) |
 
-## Menu, halaman, dan alur yang harus dipetakan
+### D. Master Gaji — 6 Menu (Target: Part 4)
+| Komponen Lama | Model | Fungsi Khusus |
+| :--- | :--- | :--- |
+| `GajiPokokResource` | `GajiPokok` | CRUD + Bulk Delete |
+| `TunjanganResource` | `Tunjangan` | CRUD + Bulk Delete |
+| `JenisHonorResource` | `JenisHonor` | CRUD + Bulk Delete |
+| `JenisPotonganHonorResource` | `JenisPotonganHonor` | CRUD + Bulk Delete |
+| `PotonganResource` | `Potongan` | CRUD + Bulk Delete |
+| `PotonganInsentifResource` | `PotonganInsentif` | CRUD + Bulk Delete |
 
-- **Data Pegawai:** Pegawai, Dokumen Kepegawaian, profile mandiri; relasi pendidikan, diklat, pernikahan, anak, dokumen, SK kenaikan; PDF; upload/download dengan otorisasi.
-- **Master Data:** Agama, Bidang, Jabatan, Jenjang Pendidikan, Kategori Berkas, Profesi, Ruangan, Status Pegawai, Pemetaan Penilai, Sasaran Kinerja dan item sasaran.
-- **Master Gaji:** Gaji Pokok, Jenis Honor, Jenis Potongan Honor, Potongan Gaji, Potongan Insentif, Tunjangan.
-- **Gaji/THR:** Gaji Bulanan, THR Tahunan, Tunjangan Pegawai, proses payroll per periode, detail tunjangan/potongan, slip dan ekspor.
-- **Honor:** Honor Bulanan, finalisasi draft → slip/detail/riwayat potongan → status final; transaksi dan rollback.
-- **Insentif:** Insentif Bulanan, finalisasi draft → perhitungan potongan/PPh21 → slip/riwayat; transaksi dan rollback.
-- **Potongan:** Potongan Pegawai, PPh21, potongan honor/insentif. Nama/label mirip tidak berarti model sama.
-- **Penilaian:** Penilaian Kinerja, mapping penilai, Sasaran Kinerja; self-view, sanggahan, verifikasi dan cetak.
-- **User Management/Sistem:** Users, Roles/Shield permission sync, impersonation, 2FA/profile/avatar, SSO, settings login/registrasi/reset, notifications.
-- **Dashboard/widgets:** Stats, chart status/pendapatan/kinerja/pendidikan, dokumen kadaluarsa, kenaikan berkala, pensiun, profesi, ruangan.
-- **API/import/export:** API services pada beberapa resource, Sanctum, Excel pegawai/user/honor/insentif/PPh21/THR. Verifikasi kontrak endpoint dan file yang dipakai klien sebelum mengubah UI.
+### E. Kepegawaian (Target: Part 5)
+| Komponen Lama | Model | Fungsi Khusus |
+| :--- | :--- | :--- |
+| `PegawaiResource` | `Pegawai` (PK: `no_induk`, SoftDeletes) | CRUD + Filter (`ruangan`, `jabatan`, `status_pegawai`), Export Excel (`PegawaiExporter`), Export PDF (`pegawai.export.pdf`) |
+| 6 RelationManagers | `Berkas`, `RiwayatPendidikan`, `RiwayatDiklat`, `RiwayatPernikahan`, `RiwayatAnak`, `Skkenaikan` | Manajemen sub-data pada halaman detail/edit Pegawai |
+| `DataDiriPegawai` (Page) | `Pegawai` | Self-service profil pegawai yang sedang login + cetak PDF data diri |
 
-## TDD gates untuk task berikutnya
+### F. Penggajian, Honor, Insentif, THR & Potongan (Target: Part 6)
+| Komponen Lama | Model | Fungsi Khusus |
+| :--- | :--- | :--- |
+| `SinkronisasiPresensi` (Page) | - | Tarik data dari `PresensiService::getResumeRekapitulasi` dan simpan rekap presensi |
+| `GajiBulananResource` | `GajiBulanan` | List, filter (`pegawai`, `bulan`, `tahun`), modal detail, cetak slip PDF, hapus |
+| `ProsesGajiBulanan` (Page) | `GajiBulanan` | Generate draft, edit inline, clear draft, finalisasi DB transaction, export `GajiDraftExport` |
+| `GajiPegawai` (Page) | `GajiBulanan` | Riwayat gaji pribadi pegawai login + detail & cetak slip |
+| `TunjanganPegawaiResource` | `TunjanganPegawai` | CRUD tunjangan per pegawai + filter |
+| `ThrTahunanResource` | `ThrTahunan` | CRUD, filter `tahun`, modal detail, cetak slip THR, download template & import Excel |
+| `ThrPegawai` (Page) | `ThrTahunan` | Riwayat THR pribadi + cetak slip |
+| `HonorBulananResource` | `HonorBulanan` | List & Create (Edit dinonaktifkan), filter, detail, cetak slip, import `HonorBulananImport` |
+| `ProsesFinalisasiHonor` (Page) | `HonorBulanan`, `SlipHonor` | Generate draft, edit inline, clear draft, finalisasi ke `SlipHonor`, export `HonorDraftExport` |
+| `SlipHonorResource` | `SlipHonor` | List slip hasil finalisasi, detail, cetak slip PDF, hapus |
+| `HonorPegawai` (Page) | `SlipHonor` | Riwayat honor pribadi + cetak slip |
+| `InsentifBulananResource` | `InsentifBulanan` | CRUD, filter `no_induk`, detail, cetak slip, import `InsentifBulananImport` |
+| `ProsesFinalisasiInsentif` (Page) | `InsentifBulanan` | Generate draft, edit inline, clear draft, finalisasi, export `InsentifDraftExport` |
+| `SlipInsentifResource` | `InsentifBulanan` | List slip insentif, filter (`bulan`, `tahun`), detail, cetak slip PDF |
+| `InsentifPegawai` (Page) | `InsentifBulanan` | Riwayat insentif pribadi + cetak slip |
+| `PotonganPegawaiResource` | `PotonganPegawai` | CRUD potongan gaji per pegawai |
+| `PotonganHonorPegawaiResource` | `PotonganHonorPegawai` | CRUD potongan honor per pegawai |
+| `PotonganInsentifPegawaiResource` | `PotonganInsentifPegawai` | CRUD potongan insentif per pegawai |
+| `Pph21BulananResource` | `Pph21Bulanan` | CRUD PPh21 + download template & import `Pph21BulananImport` |
 
-Setiap part akan dimulai dari perilaku lama yang dibaca dan tes yang ditulis dulu: auth/ownership, validasi, status, total uang, side effect dan rollback. Tes harus gagal karena alasan target sebelum implementasi; baru implementasi minimum, jalankan tes terarah, tes regresi/build, lalu catat hasil. Kalkulasi payroll/honor/insentif memakai unit tests; HTTP/auth/DB pakai feature tests; alur lintas menu yang berisiko pakai browser/e2e.
+### G. Penilaian Kinerja (Target: Part 7)
+| Komponen Lama | Model | Fungsi Khusus |
+| :--- | :--- | :--- |
+| `PenilaianKinerjaResource` | `PenilaianKinerja` | CRUD penilaian, filter `status`, action `lihat_sanggahan`, `print` (`penilaian.print`), `selesaikan` |
+| `VerifikasiPenilaian` (Page) | `PenilaianKinerja` | Verifikasi penilaian bawahan oleh penilai/atasan + cetak |
+| `PenilaianSaya` (Page) | `PenilaianKinerja` | Riwayat penilaian pribadi pegawai login + sanggahan/cetak |
 
-## Detail class
-
-Inventaris file lengkap dapat diregenerasi dengan:
-
-```bash
-find app/Filament/Resources -type f | sort
-find app/Filament/Pages -type f | sort
-find app/Filament/Widgets -type f | sort
-find app/Policies -type f | sort
-```
-
-Resource, page, widget, workflow, permission, API serta contoh acceptance cases sudah dicatat di `docs/plans/2026-12-22-laravel13-inertia-react.md`. Status menu harus diperbarui di plan saat part tersebut benar-benar dikerjakan dan dites.
-
-## Input yang belum tersedia
-
-- Runtime PHP/Node/DB produksi/staging dan CI.
-- Paket Composer kompatibel Laravel 13 (cek package constraints/changelog + solver dry-run pada Step 2).
-- Urutan prioritas bisnis tiap menu; sementara urutan plan dipakai dengan risiko rendah dahulu.
+### H. REST API & PDF Controllers (Target: Part 2 & Part 7)
+- **API Services (`rupadana/filament-api-service`):**
+  - `PegawaiApiService`: hanya `PaginationHandler` & `DetailHandler` yang aktif (Create/Update/Delete di-comment).
+  - `GajiBulananApiService`: hanya `DetailHandler` yang aktif.
+  - `InsentifBulananApiService`: hanya `DetailHandler` yang aktif.
+  - `SlipHonorApiService`: hanya `DetailHandler` yang aktif.
+  - `Api/AuthController`: `login` (Sanctum token dengan abilities dari Spatie permissions) & `logout`.
+- **PDF Controllers (`routes/web.php`):**
+  - `PegawaiPDFController@exportPdf` (`/pegawais/{id}/export-pdf`)
+  - `SlipGajiController@cetak` (`/slip-gaji/{id}/cetak`)
+  - `SlipInsentifController@cetak` (`/slip-insentif/{id}/cetak`)
+  - `SlipHonorController@cetak` (`/slip-honor/{id}/cetak`)
+  - `SlipThrController@cetak` (`/slip-thr/{id}/cetak`)
+  - `PenilaianKinerjaController@print` (`/penilaian/{penilaianKinerja}/print`)
