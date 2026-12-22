@@ -5,6 +5,7 @@ use App\Http\Controllers\LookupController;
 use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\SasaranKinerjaController;
 use App\Http\Controllers\PemetaanPenilaiController;
+use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipInsentifController;
@@ -26,6 +27,12 @@ Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('s
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
 
 Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
+    Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai.index');
+    Route::get('/pegawai/create', [PegawaiController::class, 'create'])->name('pegawai.create');
+    Route::post('/pegawai', [PegawaiController::class, 'store'])->name('pegawai.store');
+    Route::get('/pegawai/{pegawai}/edit', [PegawaiController::class, 'edit'])->name('pegawai.edit');
+    Route::put('/pegawai/{pegawai}', [PegawaiController::class, 'update'])->name('pegawai.update');
+    Route::delete('/pegawai/{pegawai}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
     Route::get('/pemetaan-penilai', [PemetaanPenilaiController::class, 'index'])->name('pemetaan-penilai.index');
     Route::post('/pemetaan-penilai', [PemetaanPenilaiController::class, 'store'])->name('pemetaan-penilai.store');
     Route::put('/pemetaan-penilai/{pemetaanPenilai}', [PemetaanPenilaiController::class, 'update'])->name('pemetaan-penilai.update');

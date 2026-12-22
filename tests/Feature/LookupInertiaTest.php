@@ -131,6 +131,16 @@ it('creates, updates, and deletes Sasaran Kinerja with exact permissions', funct
     expect(MasterSasaranKinerja::count())->toBe(0)->and(MasterSasaranKinerja::withTrashed()->count())->toBe(1);
 });
 
+it('provides authorized Pegawai list and CRUD with validation', function () {
+    lookupPermissions(['view_any_pegawai', 'create_pegawai', 'update_pegawai', 'delete_pegawai']);
+    $user = User::factory()->create();
+    $user->givePermissionTo(['view_any_pegawai', 'create_pegawai', 'update_pegawai', 'delete_pegawai']);
+    $employee = Pegawai::factory()->create(['nama_lengkap' => 'Sari Pegawai']);
+    $this->actingAs($user)->get('/master-data/pegawai')->assertOk()->assertInertia(fn ($page) => $page->component('Pegawai/Index')->has('employees.data', 1));
+    $this->post('/master-data/pegawai', [])->assertSessionHasErrors(['no_induk', 'nik', 'nama_lengkap']);
+    $this->actingAs(User::factory()->create())->get('/master-data/pegawai')->assertForbidden();
+});
+
 it('creates, updates, and deletes Pemetaan Penilai with exact permissions', function () {
     $permissions = ['view_any_pemetaan::penilai', 'create_pemetaan::penilai', 'update_pemetaan::penilai', 'delete_pemetaan::penilai'];
     lookupPermissions($permissions);
