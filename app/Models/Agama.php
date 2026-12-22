@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Agama extends Model
 {
+    public $timestamps = false;
     // add table
     protected $table = 'agama';
     // add primary key
@@ -16,6 +18,11 @@ class Agama extends Model
     protected $guarded = ['id_agama'];
     // add hidden
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];
+
+    public function getRouteKeyName()
+    {
+        return 'id_agama';
+    }
 
     public function pegawai()
     {

@@ -1,0 +1,61 @@
+<?php
+
+use App\Models\Bidang;
+use App\Models\Pegawai;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
+
+uses(RefreshDatabase::class);
+
+function lookupPermissions(array $permissions): void
+{
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    foreach ($permissions as $permission) Permission::findOrCreate($permission, 'web');
+}
+
+it('enforces the exact Shield permission names and validates lookup CRUD', function () {
+    lookupPermissions(['view_any_bidang', 'create_bidang', 'update_bidang', 'delete_bidang']);
+    $user = User::factory()->create();
+    $user->givePermissionTo(['view_any_bidang', 'create_bidang', 'update_bidang', 'delete_bidang']);
+    $this->actingAs($user)->get('/master-data/bidang')->assertOk();
+    $this->post('/master-data/bidang', ['nama_bidang' => ''])->assertSessionHasErrors('nama_bidang');
+    $this->post('/master-data/bidang', ['nama_bidang' => 'Umum'])->assertRedirect();
+    $record = Bidang::firstOrFail();
+    $this->put("/master-data/bidang/{$record->id_bidang}", ['nama_bidang' => 'Teknis'])->assertRedirect();
+    expect($record->fresh()->nama_bidang)->toBe('Teknis');
+    $this->delete("/master-data/bidang/{$record->id_bidang}")->assertRedirect();
+    expect(Bidang::count())->toBe(0);
+});
+
+it('blocks deleting a Bidang referenced by a Pegawai', function () {
+    lookupPermissions(['delete_bidang']);
+    $user = User::factory()->create();
+    $user->givePermissionTo('delete_bidang');
+    $bidang = Bidang::create(['nama_bidang' => 'Umum']);
+    Pegawai::factory()->create(['id_bidang' => $bidang->id_bidang]);
+
+    $this->actingAs($user)->delete("/master-data/bidang/{$bidang->id_bidang}")->assertStatus(409);
+    expect(Bidang::whereKey($bidang->id_bidang)->exists())->toBeTrue();
+});
+
+it('renders all six lookup indexes with their exact Shield permission names', function () {
+    $lookups = [
+        'bidang' => 'bidang', 'jabatan' => 'jabatan', 'ruangan' => 'ruangan',
+        'status-pegawai' => 'status::pegawai', 'jenjang-pendidikan' => 'jenjang::pendidikan', 'profesi' => 'profesi',
+    ];
+    $permissions = collect($lookups)->flatMap(fn ($stem) => ["view_any_{$stem}", "create_{$stem}", "update_{$stem}", "delete_{$stem}"])->all();
+    lookupPermissions($permissions);
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+
+    foreach ($lookups as $path => $stem) {
+        $this->actingAs($user)->get("/master-data/{$path}")->assertOk();
+    }
+});
+
+it('denies lookup access without view permission', function () {
+    lookupPermissions(['view_any_bidang']);
+    $this->actingAs(User::factory()->create())->get('/master-data/bidang')->assertForbidden();
+});

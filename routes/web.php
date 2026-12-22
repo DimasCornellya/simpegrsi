@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AgamaController;
+use App\Http\Controllers\LookupController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipInsentifController;
@@ -8,17 +10,30 @@ use App\Http\Controllers\SlipThrController;
 use App\Http\Controllers\PenilaianKinerjaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf');
+Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf')->middleware('auth');
 
-Route::get('/slip-gaji/{id}/cetak', [SlipGajiController::class, 'cetak'])->name('slip-gaji.cetak');
+Route::get('/slip-gaji/{id}/cetak', [SlipGajiController::class, 'cetak'])->name('slip-gaji.cetak')->middleware('auth');
 
-Route::get('/slip-insentif/{id}/cetak', [SlipInsentifController::class, 'cetak'])->name('slip-insentif.cetak');
+Route::get('/slip-insentif/{id}/cetak', [SlipInsentifController::class, 'cetak'])->name('slip-insentif.cetak')->middleware('auth');
 
-Route::get('/slip-honor/{id}/cetak', [SlipHonorController::class, 'cetak'])->name('slip-honor.cetak');
+Route::get('/slip-honor/{id}/cetak', [SlipHonorController::class, 'cetak'])->name('slip-honor.cetak')->middleware('auth');
 
-Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('slip-thr.cetak');
+Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('slip-thr.cetak')->middleware('auth');
 
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
+
+Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
+    Route::get('/agama', [AgamaController::class, 'index'])->name('agama.index');
+    Route::post('/agama', [AgamaController::class, 'store'])->name('agama.store');
+    Route::put('/agama/{agama}', [AgamaController::class, 'update'])->name('agama.update');
+    Route::delete('/agama/{agama}', [AgamaController::class, 'destroy'])->name('agama.destroy');
+    foreach (['bidang', 'jabatan', 'ruangan', 'status-pegawai', 'jenjang-pendidikan', 'profesi'] as $lookup) {
+        Route::get('/'.$lookup, fn () => app(LookupController::class)->index($lookup))->name($lookup.'.index');
+        Route::post('/'.$lookup, fn (\Illuminate\Http\Request $request) => app(LookupController::class)->store($request, $lookup))->name($lookup.'.store');
+        Route::put('/'.$lookup.'/{id}', fn (\Illuminate\Http\Request $request, string $id) => app(LookupController::class)->update($request, $lookup, $id))->name($lookup.'.update');
+        Route::delete('/'.$lookup.'/{id}', fn (string $id) => app(LookupController::class)->destroy($lookup, $id))->name($lookup.'.destroy');
+    }
+});
 
 //route login
 Route::get('/login', function () {
