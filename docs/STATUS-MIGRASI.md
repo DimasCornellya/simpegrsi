@@ -9,7 +9,8 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 - Inertia CRUD tersedia untuk Agama, dua belas lookup master (termasuk Tunjangan, Jenis Honor, Potongan, Jenis Potongan Honor, Potongan Insentif), Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok, Tunjangan Pegawai, Potongan Pegawai, Potongan Honor Pegawai, Potongan Insentif Pegawai dan Pegawai.
 - Tiga layar potongan per pegawai memakai satu basis `EmployeeDeductionController` plus satu halaman `DeductionPegawai/Index`; konfigurasi per modul (model, kolom nominal, relasi opsi, permission) ada di subclass `PotonganPegawaiController`, `PotonganHonorPegawaiController`, `PotonganInsentifPegawaiController`.
 - Proses gaji bulanan pindah ke Inertia (`ProsesGaji/Index`) dengan kalkulasi diekstrak ke `App\Services\GajiDraftCalculator` (draf + simpan dalam satu transaksi); nilai selalu dihitung ulang di server saat menyimpan.
-- Belum: halaman proses finalisasi honor/insentif, sinkronisasi presensi, verifikasi penilaian, halaman self-service, dashboard.
+- Proses finalisasi honor dan insentif pindah ke Inertia (`ProsesHonor/Index`, `ProsesInsentif/Index`) dengan logika di `App\Services\HonorFinalizationService` dan `App\Services\InsentifFinalizationService`; pratinjau draf per bulan/tahun lalu finalisasi dalam satu transaksi.
+- Belum: sinkronisasi presensi, verifikasi penilaian, halaman self-service, dashboard.
 - Temuan bug lama: `total_honor` ditulis ke `gaji_bulanan` padahal kolomnya tidak ada dan tidak ada di `$fillable`.
 - Manajemen pengguna, peran (dengan pemilih permission), dan pengaturan aplikasi sudah pindah ke Inertia (`User/Index`, `Role/Index`, `Setting/Edit`).
 - THR tahunan, honor bulanan, dan insentif bulanan sudah punya layar Inertia (`Thr/Index`, `HonorBulanan/Index`, `InsentifBulanan/Index`); status/netto hanya diubah proses payroll, bukan dari form.
@@ -41,8 +42,9 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 - Tes Potongan: `php artisan test tests/Feature/PotonganInertiaTest.php --compact` — 4 tes, 93 assertions lulus.
 - Tes seluruh fitur: `php artisan test tests/Feature --compact` — 38 tes, 346 assertions lulus.
 - Tes PPh 21: `php artisan test tests/Feature/Pph21InertiaTest.php --compact` — 2 tes, 54 assertions lulus.
-- Tes seluruh suite: `php artisan test --compact` — 92 tes, 810 assertions lulus (unit + feature, memakai SQLite in-memory dari `phpunit.xml`).
+- Tes seluruh suite: `php artisan test --compact` — 95 tes, 851 assertions lulus (unit + feature, memakai SQLite in-memory dari `phpunit.xml`).
 - Tes potongan honor dan insentif: `php artisan test tests/Feature/DeductionHonorInsentifInertiaTest.php --compact` — 4 tes, 103 assertions lulus.
+- Tes proses & finalisasi honor/insentif: `php artisan test tests/Feature/ProsesHonorInsentifInertiaTest.php --compact` — 3 tes, 41 assertions lulus.
 - Perbaikan suite: model yang mengimpor `HasFactory` tetapi tidak memakainya kini memakai trait tersebut (Agama, Bidang, Dokumen Kepegawaian, Gaji Pokok, Item Sasaran Kinerja, Jabatan, Jenis Honor, Jenjang Pendidikan, Kategori Berkas, Master Sasaran Kinerja, Pemetaan Penilai, Penilaian Kinerja, Potongan, Potongan Pegawai, PPh21 Bulanan, Profesi, Ruangan, Status Pegawai, Tunjangan, Tunjangan Pegawai); `tests/Pest.php` kini memasang `Tests\TestCase` untuk direktori `Unit` dan `tests/Unit/FactorySmokeTest.php` memakai `uses(RefreshDatabase::class)` di level file.
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
@@ -51,5 +53,5 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 ## Batasan
 
 - Finalisasi payroll adalah alur berisiko: perlu tes formula, idempotensi updateOrCreate, transaksi/rollback, dan replacement detail sebelum migrasi.
-- Menu master gaji yang belum dimigrasikan: PPh21 dan THR. Masih belum dipindahkan: honor, insentif, sinkronisasi presensi dan penilaian.
+- Masih belum dipindahkan: sinkronisasi presensi, verifikasi penilaian, halaman self-service, dashboard.
 - Working tree berisi perubahan terdahulu yang belum di-commit. Jangan sertakan dalam commit tanpa inspeksi terpisah.

@@ -22,6 +22,8 @@ use App\Http\Controllers\SlipHonorController;
 use App\Http\Controllers\SlipInsentifController;
 use App\Http\Controllers\SlipThrController;
 use App\Http\Controllers\ProsesGajiController;
+use App\Http\Controllers\ProsesHonorController;
+use App\Http\Controllers\ProsesInsentifController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ThrTahunanController;
@@ -139,6 +141,13 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/proses-gaji', [ProsesGajiController::class, 'index'])->name('proses-gaji.index');
     Route::post('/proses-gaji', [ProsesGajiController::class, 'save'])->name('proses-gaji.save');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/proses-honor', [ProsesHonorController::class, 'index'])->name('proses-honor.index');
+    Route::post('/proses-honor', [ProsesHonorController::class, 'finalize'])->name('proses-honor.finalize');
+    Route::get('/proses-insentif', [ProsesInsentifController::class, 'index'])->name('proses-insentif.index');
+    Route::post('/proses-insentif', [ProsesInsentifController::class, 'finalize'])->name('proses-insentif.finalize');
 });
 
 //route login
