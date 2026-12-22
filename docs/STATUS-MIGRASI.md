@@ -8,7 +8,22 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 - Migrasi belum selesai. Laravel 12 dan Filament 3 masih aktif.
 - Inertia CRUD tersedia untuk Agama, tujuh lookup master, Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai dan Pegawai.
 - Pegawai: daftar/pencarian/filter, CRUD, enam relasi add/delete, ekspor Excel. Edit relasi dan download berkas relasi belum dipindahkan.
-- 32 Filament Resources dan 14 Filament Pages masih ada. Dashboard, autentikasi/profil, admin payroll, finalisasi payroll, users/roles/settings dan modul penilaian belum parity. Tidak aman menghapus Filament atau menyatakan migrasi selesai.
+### 32 Filament Resources aktif
+
+- **Master data:** `AgamaResource`, `BidangResource`, `JabatanResource`, `JenjangPendidikanResource`, `ProfesiResource`, `RuanganResource`, `StatusPegawaiResource`, `KategoriBerkasResource`, `DokumenKepegawaianResource`, `PemetaanPenilaiResource`, `SasaranKinerjaResource`.
+- **Penggajian:** `GajiBulananResource`, `GajiPokokResource`, `TunjanganResource`, `TunjanganPegawaiResource`, `PotonganResource`, `PotonganPegawaiResource`, `Pph21BulananResource`, `ThrTahunanResource`.
+- **Honor:** `HonorBulananResource`, `JenisHonorResource`, `JenisPotonganHonorResource`, `PotonganHonorPegawaiResource`, `SlipHonorResource`.
+- **Insentif:** `InsentifBulananResource`, `PotonganInsentifResource`, `PotonganInsentifPegawaiResource`, `SlipInsentifResource`.
+- **Administrasi dan kinerja:** `UserResource`, `RoleResource`, `PenilaianKinerjaResource`.
+
+### 14 Filament Pages aktif
+
+- **Akses dan dashboard:** `Login`, `Dashboard`, `ManageSetting`, `DataDiriPegawai`.
+- **Riwayat pegawai:** `GajiPegawai`, `HonorPegawai`, `InsentifPegawai`, `ThrPegawai`.
+- **Proses payroll:** `ProsesGajiBulanan`, `ProsesFinalisasiHonor`, `ProsesFinalisasiInsentif`, `SinkronisasiPresensi`.
+- **Penilaian:** `PenilaianSaya`, `VerifikasiPenilaian`.
+
+Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filament/Pages/*.php`. Inertia belum mencapai parity penuh pada item-item ini. Filament tidak aman dihapus sebelum seluruh fungsi dan akses penggantinya selesai diuji.
 
 ## Verifikasi terakhir
 
