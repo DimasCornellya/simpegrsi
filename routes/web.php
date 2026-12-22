@@ -4,6 +4,7 @@ use App\Http\Controllers\AgamaController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\SasaranKinerjaController;
+use App\Http\Controllers\PemetaanPenilaiController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipInsentifController;
@@ -25,6 +26,10 @@ Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('s
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
 
 Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
+    Route::get('/pemetaan-penilai', [PemetaanPenilaiController::class, 'index'])->name('pemetaan-penilai.index');
+    Route::post('/pemetaan-penilai', [PemetaanPenilaiController::class, 'store'])->name('pemetaan-penilai.store');
+    Route::put('/pemetaan-penilai/{pemetaanPenilai}', [PemetaanPenilaiController::class, 'update'])->name('pemetaan-penilai.update');
+    Route::delete('/pemetaan-penilai/{pemetaanPenilai}', [PemetaanPenilaiController::class, 'destroy'])->name('pemetaan-penilai.destroy');
     Route::get('/sasaran-kinerja', [SasaranKinerjaController::class, 'index'])->name('sasaran-kinerja.index');
     Route::post('/sasaran-kinerja', [SasaranKinerjaController::class, 'store'])->name('sasaran-kinerja.store');
     Route::put('/sasaran-kinerja/{sasaranKinerja}', [SasaranKinerjaController::class, 'update'])->name('sasaran-kinerja.update');

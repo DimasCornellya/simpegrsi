@@ -4,9 +4,10 @@ use App\Models\Bidang;
 use App\Models\KategoriBerkas;
 use App\Models\DokumenKepegawaian;
 use App\Models\MasterSasaranKinerja;
+use App\Models\PemetaanPenilai;
+use App\Models\Pegawai;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Pegawai;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -128,6 +129,26 @@ it('creates, updates, and deletes Sasaran Kinerja with exact permissions', funct
     expect($record->fresh()->nama_kinerja)->toBe('Integritas')->and((float) $record->fresh()->bobot)->toBe(30.0);
     $this->delete("/master-data/sasaran-kinerja/{$record->id}")->assertRedirect();
     expect(MasterSasaranKinerja::count())->toBe(0)->and(MasterSasaranKinerja::withTrashed()->count())->toBe(1);
+});
+
+it('creates, updates, and deletes Pemetaan Penilai with exact permissions', function () {
+    $permissions = ['view_any_pemetaan::penilai', 'create_pemetaan::penilai', 'update_pemetaan::penilai', 'delete_pemetaan::penilai'];
+    lookupPermissions($permissions);
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+    $penilai = Pegawai::factory()->create();
+    $pegawai = Pegawai::factory()->create();
+
+    $this->actingAs($user)->post('/master-data/pemetaan-penilai', [
+        'penilai_no_induk' => $penilai->no_induk, 'pegawai_no_induk' => $pegawai->no_induk,
+    ])->assertRedirect();
+    $record = PemetaanPenilai::firstOrFail();
+    $this->put("/master-data/pemetaan-penilai/{$record->id}", [
+        'penilai_no_induk' => $pegawai->no_induk, 'pegawai_no_induk' => $penilai->no_induk,
+    ])->assertRedirect();
+    expect($record->fresh()->penilai_no_induk)->toBe($pegawai->no_induk);
+    $this->delete("/master-data/pemetaan-penilai/{$record->id}")->assertRedirect();
+    expect(PemetaanPenilai::count())->toBe(0)->and(PemetaanPenilai::withTrashed()->count())->toBe(1);
 });
 
 it('denies lookup access without view permission', function () {
