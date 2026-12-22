@@ -3,6 +3,8 @@
 use App\Http\Controllers\AgamaController;
 use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\GajiPokokController;
+use App\Http\Controllers\HonorBulananController;
+use App\Http\Controllers\InsentifBulananController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiPDFController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipHonorController;
 use App\Http\Controllers\SlipInsentifController;
 use App\Http\Controllers\SlipThrController;
+use App\Http\Controllers\ThrTahunanController;
 use App\Http\Controllers\TunjanganPegawaiController;
 use Illuminate\Support\Facades\Route;
 
@@ -95,6 +98,23 @@ Route::middleware('auth')->prefix('potongan')->name('pph21.')->group(function ()
     Route::post('/pph21', [Pph21BulananController::class, 'store'])->name('store');
     Route::put('/pph21/{pph21Bulanan}', [Pph21BulananController::class, 'update'])->name('update');
     Route::delete('/pph21/{pph21Bulanan}', [Pph21BulananController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/thr', [ThrTahunanController::class, 'index'])->name('thr.index');
+    Route::post('/thr', [ThrTahunanController::class, 'store'])->name('thr.store');
+    Route::put('/thr/{thrTahunan}', [ThrTahunanController::class, 'update'])->name('thr.update');
+    Route::delete('/thr/{thrTahunan}', [ThrTahunanController::class, 'destroy'])->name('thr.destroy');
+
+    Route::get('/honor', [HonorBulananController::class, 'index'])->name('honor.index');
+    Route::post('/honor', [HonorBulananController::class, 'store'])->name('honor.store');
+    Route::put('/honor/{honorBulanan}', [HonorBulananController::class, 'update'])->name('honor.update');
+    Route::delete('/honor/{honorBulanan}', [HonorBulananController::class, 'destroy'])->name('honor.destroy');
+
+    Route::get('/insentif', [InsentifBulananController::class, 'index'])->name('insentif.index');
+    Route::post('/insentif', [InsentifBulananController::class, 'store'])->name('insentif.store');
+    Route::put('/insentif/{insentifBulanan}', [InsentifBulananController::class, 'update'])->name('insentif.update');
+    Route::delete('/insentif/{insentifBulanan}', [InsentifBulananController::class, 'destroy'])->name('insentif.destroy');
 });
 
 //route login
