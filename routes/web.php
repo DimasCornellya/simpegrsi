@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AgamaController;
+use App\Http\Controllers\GajiPokokController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\SasaranKinerjaController;
@@ -36,6 +37,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(function () {
+    Route::get('/gaji-pokok', [GajiPokokController::class, 'index'])->name('gaji-pokok.index');
+    Route::post('/gaji-pokok', [GajiPokokController::class, 'store'])->name('gaji-pokok.store');
+    Route::put('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'update'])->name('gaji-pokok.update');
+    Route::delete('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'destroy'])->name('gaji-pokok.destroy');
     Route::get('/pegawai', [PegawaiController::class, 'index'])->name('pegawai.index');
     Route::get('/pegawai/create', [PegawaiController::class, 'create'])->name('pegawai.create');
     Route::post('/pegawai', [PegawaiController::class, 'store'])->name('pegawai.store');

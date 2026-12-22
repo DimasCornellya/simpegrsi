@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GajiPokok extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
     // add table
     protected $table = 'gaji_pokok';
     // add primary key

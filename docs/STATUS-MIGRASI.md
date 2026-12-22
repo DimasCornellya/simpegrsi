@@ -6,7 +6,7 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 ## Status
 
 - Migrasi belum selesai. Laravel 12 dan Filament 3 masih aktif.
-- Inertia CRUD tersedia untuk Agama, tujuh lookup master, Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai dan Pegawai.
+- Inertia CRUD tersedia untuk Agama, tujuh lookup master, Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok dan Pegawai.
 - Pegawai: daftar/pencarian/filter, CRUD, enam relasi add/delete, ekspor Excel. Edit relasi dan download berkas relasi belum dipindahkan.
 ### 32 Filament Resources aktif
 
@@ -28,6 +28,7 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 ## Verifikasi terakhir
 
 - Tes Pegawai/Lookup: `php artisan test tests/Feature/PegawaiRelationInertiaTest.php tests/Feature/PegawaiExportInertiaTest.php tests/Feature/LookupInertiaTest.php` — 15 tes, 74 assertions lulus.
+- Tes Gaji Pokok: `php artisan test tests/Feature/GajiPokokInertiaTest.php --compact` — 2 tes, 24 assertions lulus.
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
 - Full suite gagal 27 dataset `tests/Unit/FactorySmokeTest.php`; model-model tersebut belum punya factory method `factory()`. Tes terarah Pegawai/Lookup tetap lulus.
@@ -35,5 +36,5 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 ## Batasan
 
 - Finalisasi payroll adalah alur berisiko: perlu tes formula, idempotensi updateOrCreate, transaksi/rollback, dan replacement detail sebelum migrasi.
-- Cakupan menu lain belum dipindahkan: auth/dashboard/widgets, User/Role/Settings, master gaji, Pegawai relation edit/unduh, admin payroll, sinkronisasi presensi dan penilaian.
+- Menu master gaji selain Gaji Pokok yang belum dimigrasikan: tunjangan, jenis honor/potongan, potongan dan potongan insentif. Masih belum dipindahkan: auth/dashboard/widgets, User/Role/Settings, Pegawai relation edit/unduh, admin payroll, sinkronisasi presensi dan penilaian.
 - Working tree berisi perubahan terdahulu yang belum di-commit. Jangan sertakan dalam commit tanpa inspeksi terpisah.
