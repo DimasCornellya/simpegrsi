@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JenjangPendidikan extends Model
 {
+    use HasFactory;
     use SoftDeletes;
     // add table
     protected $table = 'jenjang_pendidikan';

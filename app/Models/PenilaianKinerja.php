@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PenilaianKinerja extends Model
 {
+    use HasFactory;
     use HasFactory, SoftDeletes;
 
     protected $table = 'penilaian_kinerja';

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GajiPokok extends Model
 {
+    use HasFactory;
     use HasFactory, SoftDeletes;
     // add table
     protected $table = 'gaji_pokok';

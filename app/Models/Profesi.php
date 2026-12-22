@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Profesi extends Model
 {
+    use HasFactory;
     // add table
     protected $table = 'profesi';
     // add primary key

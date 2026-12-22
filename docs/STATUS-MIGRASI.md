@@ -33,6 +33,8 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 - Tes Tunjangan: `php artisan test tests/Feature/TunjanganInertiaTest.php --compact` — 3 tes, 60 assertions lulus.
 - Tes Potongan: `php artisan test tests/Feature/PotonganInertiaTest.php --compact` — 4 tes, 93 assertions lulus.
 - Tes seluruh fitur: `php artisan test tests/Feature --compact` — 38 tes, 346 assertions lulus.
+- Tes seluruh suite: `php artisan test --compact` — 70 tes, 378 assertions lulus (unit + feature, memakai SQLite in-memory dari `phpunit.xml`).
+- Perbaikan suite: model yang mengimpor `HasFactory` tetapi tidak memakainya kini memakai trait tersebut (Agama, Bidang, Dokumen Kepegawaian, Gaji Pokok, Item Sasaran Kinerja, Jabatan, Jenis Honor, Jenjang Pendidikan, Kategori Berkas, Master Sasaran Kinerja, Pemetaan Penilai, Penilaian Kinerja, Potongan, Potongan Pegawai, PPh21 Bulanan, Profesi, Ruangan, Status Pegawai, Tunjangan, Tunjangan Pegawai); `tests/Pest.php` kini memasang `Tests\TestCase` untuk direktori `Unit` dan `tests/Unit/FactorySmokeTest.php` memakai `uses(RefreshDatabase::class)` di level file.
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
 - Full suite gagal 27 dataset `tests/Unit/FactorySmokeTest.php`; model-model tersebut belum punya factory method `factory()`. Tes terarah Pegawai/Lookup tetap lulus.

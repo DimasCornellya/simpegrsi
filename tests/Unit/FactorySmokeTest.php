@@ -31,7 +31,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 dataset('core factory models', [Agama::class, Bidang::class, Jabatan::class, JenjangPendidikan::class, Profesi::class, Ruangan::class, StatusPegawai::class, KategoriBerkas::class, Pegawai::class, DokumenKepegawaian::class, GajiPokok::class, Tunjangan::class, TunjanganPegawai::class, Potongan::class, PotonganPegawai::class, GajiBulanan::class, JenisHonor::class, HonorBulanan::class, SlipHonor::class, InsentifBulanan::class, Pph21Bulanan::class, ThrTahunan::class, MasterSasaranKinerja::class, ItemSasaranKinerja::class, PemetaanPenilai::class, PenilaianKinerja::class, PenilaianKinerjaDetail::class]);
 
+uses(RefreshDatabase::class);
+
 test('core models create records from migration-aligned factories', function (string $model) {
     $record = $model::factory()->create();
     expect($record->exists)->toBeTrue();
-})->with('core factory models')->uses(RefreshDatabase::class);
+})->with('core factory models');

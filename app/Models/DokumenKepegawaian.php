@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DokumenKepegawaian extends Model
 {
+    use HasFactory;
     use SoftDeletes;
     protected $table = 'dokumen_kepegawaian';
 

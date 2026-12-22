@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ItemSasaranKinerja extends Model
 {
+    use HasFactory;
     use HasFactory, SoftDeletes;
 
     protected $table = 'item_sasaran_kinerja';

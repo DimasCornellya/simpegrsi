@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class StatusPegawai extends Model
 {
+    use HasFactory;
     // add table
     protected $table = 'status_pegawai';
     // add primary key

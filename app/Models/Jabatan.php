@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Jabatan extends Model
 {
+    use HasFactory;
     // soft delete
     use SoftDeletes;
     // add table

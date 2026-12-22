@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pph21Bulanan extends Model
 {
+    use HasFactory;
     protected $table = 'pph21_bulanan';
     protected $guarded = ['id'];
 

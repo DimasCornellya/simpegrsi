@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Agama extends Model
 {
+    use HasFactory;
     public $timestamps = false;
     // add table
     protected $table = 'agama';
