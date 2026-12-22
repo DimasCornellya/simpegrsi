@@ -10,6 +10,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\PemetaanPenilaiController;
 use App\Http\Controllers\PenilaianKinerjaController;
+use App\Http\Controllers\PenilaianSayaController;
 use App\Http\Controllers\PotonganHonorPegawaiController;
 use App\Http\Controllers\PotonganInsentifPegawaiController;
 use App\Http\Controllers\PotonganPegawaiController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\SinkronisasiPresensiController;
 use App\Http\Controllers\ThrTahunanController;
 use App\Http\Controllers\TunjanganPegawaiController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerifikasiPenilaianController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf')->middleware('auth');
@@ -154,6 +156,13 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/sinkronisasi-presensi', [SinkronisasiPresensiController::class, 'index'])->name('sinkronisasi-presensi.index');
     Route::post('/sinkronisasi-presensi', [SinkronisasiPresensiController::class, 'save'])->name('sinkronisasi-presensi.save');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/penilaian-saya', [PenilaianSayaController::class, 'index'])->name('penilaian-saya.index');
+    Route::put('/penilaian-saya/{penilaianKinerja}/sanggah', [PenilaianSayaController::class, 'sanggah'])->name('penilaian-saya.sanggah');
+    Route::get('/verifikasi-penilaian', [VerifikasiPenilaianController::class, 'index'])->name('verifikasi-penilaian.index');
+    Route::put('/verifikasi-penilaian/{penilaianKinerja}', [VerifikasiPenilaianController::class, 'verify'])->name('verifikasi-penilaian.verify');
 });
 
 //route login
