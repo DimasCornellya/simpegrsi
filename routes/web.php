@@ -11,6 +11,7 @@ use App\Http\Controllers\PenilaianKinerjaController;
 use App\Http\Controllers\PotonganHonorPegawaiController;
 use App\Http\Controllers\PotonganInsentifPegawaiController;
 use App\Http\Controllers\PotonganPegawaiController;
+use App\Http\Controllers\Pph21BulananController;
 use App\Http\Controllers\RiwayatBenefitController;
 use App\Http\Controllers\RiwayatGajiController;
 use App\Http\Controllers\SasaranKinerjaController;
@@ -87,6 +88,13 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
         Route::put('/'.$lookup.'/{id}', fn (\Illuminate\Http\Request $request, string $id) => app(LookupController::class)->update($request, $lookup, $id))->name($lookup.'.update');
         Route::delete('/'.$lookup.'/{id}', fn (string $id) => app(LookupController::class)->destroy($lookup, $id))->name($lookup.'.destroy');
     }
+});
+
+Route::middleware('auth')->prefix('potongan')->name('pph21.')->group(function () {
+    Route::get('/pph21', [Pph21BulananController::class, 'index'])->name('index');
+    Route::post('/pph21', [Pph21BulananController::class, 'store'])->name('store');
+    Route::put('/pph21/{pph21Bulanan}', [Pph21BulananController::class, 'update'])->name('update');
+    Route::delete('/pph21/{pph21Bulanan}', [Pph21BulananController::class, 'destroy'])->name('destroy');
 });
 
 //route login
