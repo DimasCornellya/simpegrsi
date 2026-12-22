@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AgamaController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataDiriPegawaiController;
 use App\Http\Controllers\DokumenKepegawaianController;
 use App\Http\Controllers\GajiPokokController;
 use App\Http\Controllers\HonorBulananController;
@@ -47,6 +49,8 @@ Route::get('/slip-thr/{id}/cetak', [SlipThrController::class, 'cetak'])->name('s
 Route::get('/penilaian/{penilaianKinerja}/print', [PenilaianKinerjaController::class, 'print'])->name('penilaian.print')->middleware('auth');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/data-diri', [DataDiriPegawaiController::class, 'index'])->name('data-diri.index');
     Route::get('/riwayat-gaji-saya', [RiwayatGajiController::class, 'index'])->name('riwayat-gaji-saya.index');
     Route::get('/riwayat-honor-saya', [RiwayatBenefitController::class, 'honor'])->name('riwayat-honor-saya.index');
     Route::get('/riwayat-insentif-saya', [RiwayatBenefitController::class, 'insentif'])->name('riwayat-insentif-saya.index');
