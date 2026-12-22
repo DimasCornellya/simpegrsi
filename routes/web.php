@@ -8,6 +8,8 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PegawaiPDFController;
 use App\Http\Controllers\PemetaanPenilaiController;
 use App\Http\Controllers\PenilaianKinerjaController;
+use App\Http\Controllers\PotonganHonorPegawaiController;
+use App\Http\Controllers\PotonganInsentifPegawaiController;
 use App\Http\Controllers\PotonganPegawaiController;
 use App\Http\Controllers\RiwayatBenefitController;
 use App\Http\Controllers\RiwayatGajiController;
@@ -43,10 +45,12 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
     Route::post('/gaji-pokok', [GajiPokokController::class, 'store'])->name('gaji-pokok.store');
     Route::put('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'update'])->name('gaji-pokok.update');
     Route::delete('/gaji-pokok/{gajiPokok}', [GajiPokokController::class, 'destroy'])->name('gaji-pokok.destroy');
-    Route::get('/potongan-pegawai', [PotonganPegawaiController::class, 'index'])->name('potongan-pegawai.index');
-    Route::post('/potongan-pegawai', [PotonganPegawaiController::class, 'store'])->name('potongan-pegawai.store');
-    Route::put('/potongan-pegawai/{potonganPegawai}', [PotonganPegawaiController::class, 'update'])->name('potongan-pegawai.update');
-    Route::delete('/potongan-pegawai/{potonganPegawai}', [PotonganPegawaiController::class, 'destroy'])->name('potongan-pegawai.destroy');
+    foreach (['potongan-pegawai' => PotonganPegawaiController::class, 'potongan-honor-pegawai' => PotonganHonorPegawaiController::class, 'potongan-insentif-pegawai' => PotonganInsentifPegawaiController::class] as $path => $controller) {
+        Route::get("/{$path}", [$controller, 'index'])->name("{$path}.index");
+        Route::post("/{$path}", [$controller, 'store'])->name("{$path}.store");
+        Route::put("/{$path}/{id}", [$controller, 'update'])->name("{$path}.update");
+        Route::delete("/{$path}/{id}", [$controller, 'destroy'])->name("{$path}.destroy");
+    }
     Route::get('/tunjangan-pegawai', [TunjanganPegawaiController::class, 'index'])->name('tunjangan-pegawai.index');
     Route::post('/tunjangan-pegawai', [TunjanganPegawaiController::class, 'store'])->name('tunjangan-pegawai.store');
     Route::put('/tunjangan-pegawai/{tunjanganPegawai}', [TunjanganPegawaiController::class, 'update'])->name('tunjangan-pegawai.update');
@@ -77,7 +81,7 @@ Route::middleware('auth')->prefix('master-data')->name('master-data.')->group(fu
     Route::post('/agama', [AgamaController::class, 'store'])->name('agama.store');
     Route::put('/agama/{agama}', [AgamaController::class, 'update'])->name('agama.update');
     Route::delete('/agama/{agama}', [AgamaController::class, 'destroy'])->name('agama.destroy');
-    foreach (['bidang', 'jabatan', 'ruangan', 'status-pegawai', 'jenjang-pendidikan', 'profesi', 'kategori-berkas', 'tunjangan', 'jenis-honor', 'potongan', 'jenis-potongan-honor'] as $lookup) {
+    foreach (['bidang', 'jabatan', 'ruangan', 'status-pegawai', 'jenjang-pendidikan', 'profesi', 'kategori-berkas', 'tunjangan', 'jenis-honor', 'potongan', 'jenis-potongan-honor', 'potongan-insentif'] as $lookup) {
         Route::get('/'.$lookup, fn () => app(LookupController::class)->index($lookup))->name($lookup.'.index');
         Route::post('/'.$lookup, fn (\Illuminate\Http\Request $request) => app(LookupController::class)->store($request, $lookup))->name($lookup.'.store');
         Route::put('/'.$lookup.'/{id}', fn (\Illuminate\Http\Request $request, string $id) => app(LookupController::class)->update($request, $lookup, $id))->name($lookup.'.update');

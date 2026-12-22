@@ -78,7 +78,7 @@ it('creates, filters, updates, and deletes Potongan Pegawai with exact permissio
 
     $this->actingAs($user)->get('/master-data/potongan-pegawai')
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('PotonganPegawai/Index')->has('records', 0)->has('employees', 2)->has('deductions', 1));
+        ->assertInertia(fn ($page) => $page->component('DeductionPegawai/Index')->has('records', 0)->has('employees', 2)->has('options', 1));
 
     $this->post('/master-data/potongan-pegawai', [])->assertSessionHasErrors(['no_induk', 'id_potongan', 'jumlah']);
     $this->post('/master-data/potongan-pegawai', ['no_induk' => $pegawai->no_induk, 'id_potongan' => $potongan->id_potongan, 'jumlah' => 50000])->assertRedirect();

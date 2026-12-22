@@ -22,6 +22,7 @@ class LookupController extends Controller
         'jenis-honor' => ['model' => \App\Models\JenisHonor::class, 'field' => 'nama_jenis_honor', 'id' => 'id_jenis_honor', 'label' => 'Jenis Honor'],
         'potongan' => ['model' => \App\Models\Potongan::class, 'field' => 'nama_potongan', 'id' => 'id_potongan', 'label' => 'Potongan Gaji', 'amount' => ['field' => 'default_jumlah', 'label' => 'Jumlah Default'], 'usage' => ['model' => \App\Models\PotonganPegawai::class, 'foreign' => 'id_potongan']],
         'jenis-potongan-honor' => ['model' => \App\Models\JenisPotonganHonor::class, 'field' => 'nama_jenis_potongan_honor', 'id' => 'id_jenis_potongan_honor', 'label' => 'Jenis Potongan Honor', 'amount' => ['field' => 'default_jumlah', 'label' => 'Jumlah Default']],
+        'potongan-insentif' => ['model' => \App\Models\PotonganInsentif::class, 'field' => 'nama_potongan_insentif', 'id' => 'id_potongan_insentif', 'label' => 'Potongan Insentif', 'amount' => ['field' => 'default_potongan_insentif', 'label' => 'Jumlah Default']],
     ];
 
     private function config(string $lookup): array

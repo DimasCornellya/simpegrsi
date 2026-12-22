@@ -6,7 +6,8 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 ## Status
 
 - Migrasi belum selesai. Laravel 12 dan Filament 3 masih aktif.
-- Inertia CRUD tersedia untuk Agama, sebelas lookup master (termasuk Tunjangan, Jenis Honor, Potongan, Jenis Potongan Honor), Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok, Tunjangan Pegawai, Potongan Pegawai dan Pegawai.
+- Inertia CRUD tersedia untuk Agama, dua belas lookup master (termasuk Tunjangan, Jenis Honor, Potongan, Jenis Potongan Honor, Potongan Insentif), Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok, Tunjangan Pegawai, Potongan Pegawai, Potongan Honor Pegawai, Potongan Insentif Pegawai dan Pegawai.
+- Tiga layar potongan per pegawai memakai satu basis `EmployeeDeductionController` plus satu halaman `DeductionPegawai/Index`; konfigurasi per modul (model, kolom nominal, relasi opsi, permission) ada di subclass `PotonganPegawaiController`, `PotonganHonorPegawaiController`, `PotonganInsentifPegawaiController`.
 - Lookup master dengan nominal (Potongan, Jenis Potongan Honor) memakai `LookupController` yang sama lewat kunci konfigurasi `amount`; penghapusan Potongan diblokir (409) bila masih dipakai Potongan Pegawai.
 - Pegawai: daftar/pencarian/filter, CRUD, enam relasi add/delete, ekspor Excel. Edit relasi dan download berkas relasi belum dipindahkan.
 ### 32 Filament Resources aktif
@@ -33,11 +34,12 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 - Tes Tunjangan: `php artisan test tests/Feature/TunjanganInertiaTest.php --compact` — 3 tes, 60 assertions lulus.
 - Tes Potongan: `php artisan test tests/Feature/PotonganInertiaTest.php --compact` — 4 tes, 93 assertions lulus.
 - Tes seluruh fitur: `php artisan test tests/Feature --compact` — 38 tes, 346 assertions lulus.
-- Tes seluruh suite: `php artisan test --compact` — 70 tes, 378 assertions lulus (unit + feature, memakai SQLite in-memory dari `phpunit.xml`).
+- Tes seluruh suite: `php artisan test --compact` — 74 tes, 481 assertions lulus (unit + feature, memakai SQLite in-memory dari `phpunit.xml`).
+- Tes potongan honor dan insentif: `php artisan test tests/Feature/DeductionHonorInsentifInertiaTest.php --compact` — 4 tes, 103 assertions lulus.
 - Perbaikan suite: model yang mengimpor `HasFactory` tetapi tidak memakainya kini memakai trait tersebut (Agama, Bidang, Dokumen Kepegawaian, Gaji Pokok, Item Sasaran Kinerja, Jabatan, Jenis Honor, Jenjang Pendidikan, Kategori Berkas, Master Sasaran Kinerja, Pemetaan Penilai, Penilaian Kinerja, Potongan, Potongan Pegawai, PPh21 Bulanan, Profesi, Ruangan, Status Pegawai, Tunjangan, Tunjangan Pegawai); `tests/Pest.php` kini memasang `Tests\TestCase` untuk direktori `Unit` dan `tests/Unit/FactorySmokeTest.php` memakai `uses(RefreshDatabase::class)` di level file.
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
-- Full suite gagal 27 dataset `tests/Unit/FactorySmokeTest.php`; model-model tersebut belum punya factory method `factory()`. Tes terarah Pegawai/Lookup tetap lulus.
+- Full suite kini hijau setelah trait `HasFactory` dipasang dan `RefreshDatabase` dipindah ke level file pada `tests/Unit/FactorySmokeTest.php`.
 
 ## Batasan
 
