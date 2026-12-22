@@ -21,8 +21,11 @@ use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipHonorController;
 use App\Http\Controllers\SlipInsentifController;
 use App\Http\Controllers\SlipThrController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ThrTahunanController;
 use App\Http\Controllers\TunjanganPegawaiController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/pegawais/{id}/export-pdf', [PegawaiPDFController::class, 'exportPdf'])->name('pegawai.export.pdf')->middleware('auth');
@@ -115,6 +118,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/insentif', [InsentifBulananController::class, 'store'])->name('insentif.store');
     Route::put('/insentif/{insentifBulanan}', [InsentifBulananController::class, 'update'])->name('insentif.update');
     Route::delete('/insentif/{insentifBulanan}', [InsentifBulananController::class, 'destroy'])->name('insentif.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/pengguna', [UserController::class, 'index'])->name('pengguna.index');
+    Route::post('/pengguna', [UserController::class, 'store'])->name('pengguna.store');
+    Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('pengguna.update');
+    Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('pengguna.destroy');
+
+    Route::get('/peran', [RoleController::class, 'index'])->name('peran.index');
+    Route::post('/peran', [RoleController::class, 'store'])->name('peran.store');
+    Route::put('/peran/{role}', [RoleController::class, 'update'])->name('peran.update');
+    Route::delete('/peran/{role}', [RoleController::class, 'destroy'])->name('peran.destroy');
+
+    Route::get('/pengaturan', [SettingController::class, 'edit'])->name('pengaturan.edit');
+    Route::put('/pengaturan', [SettingController::class, 'update'])->name('pengaturan.update');
 });
 
 //route login
