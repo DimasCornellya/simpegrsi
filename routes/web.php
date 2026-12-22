@@ -21,6 +21,7 @@ use App\Http\Controllers\SlipGajiController;
 use App\Http\Controllers\SlipHonorController;
 use App\Http\Controllers\SlipInsentifController;
 use App\Http\Controllers\SlipThrController;
+use App\Http\Controllers\ProsesGajiController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ThrTahunanController;
@@ -133,6 +134,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pengaturan', [SettingController::class, 'edit'])->name('pengaturan.edit');
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('pengaturan.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/proses-gaji', [ProsesGajiController::class, 'index'])->name('proses-gaji.index');
+    Route::post('/proses-gaji', [ProsesGajiController::class, 'save'])->name('proses-gaji.save');
 });
 
 //route login
