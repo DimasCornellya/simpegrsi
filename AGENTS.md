@@ -26,6 +26,7 @@
 - Jalankan pemeriksaan terarah yang relevan setelah perubahan; laporkan kegagalan yang sudah ada terpisah dari regresi baru.
 
 ## Batas kerja migrasi
-- Pertahankan Filament sampai tiap bagian pengganti Inertia/React teruji dan siap dipakai.
-- Migrasikan per alur/menu, bukan big-bang; catat dependensi, izin, route, dan kriteria penerimaan sebelum tiap bagian.
-- Targetnya setiap menu berfungsi penuh; perbaikan UX boleh dilakukan bila tidak mengubah aturan bisnis atau memperluas scope tanpa konfirmasi.
+- Pengguna meminta migrasi menyeluruh dari Laravel saat ini dan Filament 3 ke Laravel stabil terbaru yang kompatibel serta Inertia.js + React. Sebelum upgrade framework, cek versi stabil terkini, PHP dan dependensi yang didukung; jangan menganggap versi roadmap masih terbaru.
+- Pertahankan Filament sampai tiap bagian pengganti Inertia/React teruji dan siap dipakai. Migrasikan per alur/menu, bukan big-bang; catat dependensi, izin, route, dan kriteria penerimaan sebelum tiap bagian.
+- Kerjakan migrasi end-to-end secara mandiri dalam slice kecil: implementasi, tes relevan, build, commit pada branch, push branch, lalu fast-forward ke `main` jika aman. Jangan berhenti setelah menulis dokumen/plan atau menunggu konfirmasi rutin. Jangan force-push, stage perubahan pengguna yang tak terkait, atau menghapus Filament sebelum parity semua menu terbukti.
+- Targetnya setiap menu berfungsi penuh, bukan sekadar tampil: CRUD, filter, validasi, permission, relasi, ekspor/impor, file, dan alur bisnis sesuai Resource asal. Perbaikan UX boleh dilakukan bila tidak mengubah aturan bisnis. Gunakan `docs/roadmap-migrasi.md` dan `docs/STATUS-MIGRASI.md` untuk status dan keputusan; perbarui keduanya saat ada perubahan fase/status.
