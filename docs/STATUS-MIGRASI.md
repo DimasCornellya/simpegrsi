@@ -6,7 +6,8 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 ## Status
 
 - Migrasi belum selesai. Laravel 12 dan Filament 3 masih aktif.
-- Inertia CRUD tersedia untuk Agama, delapan lookup master (termasuk Tunjangan), Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok, Tunjangan Pegawai, Potongan, Potongan Pegawai dan Pegawai.
+- Inertia CRUD tersedia untuk Agama, sebelas lookup master (termasuk Tunjangan, Jenis Honor, Potongan, Jenis Potongan Honor), Dokumen Kepegawaian, Sasaran Kinerja, Pemetaan Penilai, Gaji Pokok, Tunjangan Pegawai, Potongan Pegawai dan Pegawai.
+- Lookup master dengan nominal (Potongan, Jenis Potongan Honor) memakai `LookupController` yang sama lewat kunci konfigurasi `amount`; penghapusan Potongan diblokir (409) bila masih dipakai Potongan Pegawai.
 - Pegawai: daftar/pencarian/filter, CRUD, enam relasi add/delete, ekspor Excel. Edit relasi dan download berkas relasi belum dipindahkan.
 ### 32 Filament Resources aktif
 
@@ -30,7 +31,8 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 - Tes Pegawai/Lookup: `php artisan test tests/Feature/PegawaiRelationInertiaTest.php tests/Feature/PegawaiExportInertiaTest.php tests/Feature/LookupInertiaTest.php` — 15 tes, 74 assertions lulus.
 - Tes Gaji Pokok: `php artisan test tests/Feature/GajiPokokInertiaTest.php --compact` — 2 tes, 24 assertions lulus.
 - Tes Tunjangan: `php artisan test tests/Feature/TunjanganInertiaTest.php --compact` — 3 tes, 60 assertions lulus.
-- Tes Potongan: `php artisan test tests/Feature/PotonganInertiaTest.php --compact` — 3 tes, 59 assertions lulus.
+- Tes Potongan: `php artisan test tests/Feature/PotonganInertiaTest.php --compact` — 4 tes, 93 assertions lulus.
+- Tes seluruh fitur: `php artisan test tests/Feature --compact` — 38 tes, 346 assertions lulus.
 - `npm run build` dan `git diff --check` lulus.
 - PHP/Pest memberi deprecation dari dependency/PHP 8.5.
 - Full suite gagal 27 dataset `tests/Unit/FactorySmokeTest.php`; model-model tersebut belum punya factory method `factory()`. Tes terarah Pegawai/Lookup tetap lulus.
@@ -38,5 +40,5 @@ Daftar diverifikasi dari `app/Filament/Resources/*Resource.php` dan `app/Filamen
 ## Batasan
 
 - Finalisasi payroll adalah alur berisiko: perlu tes formula, idempotensi updateOrCreate, transaksi/rollback, dan replacement detail sebelum migrasi.
-- Menu master gaji yang belum dimigrasikan: PPh21 dan THR. Masih belum dipindahkan: auth/dashboard/widgets, User/Role/Settings, Pegawai relation edit/unduh, admin payroll, honor, insentif, sinkronisasi presensi dan penilaian.
+- Menu master gaji yang belum dimigrasikan: PPh21 dan THR. Masih belum dipindahkan: honor, insentif, sinkronisasi presensi dan penilaian.
 - Working tree berisi perubahan terdahulu yang belum di-commit. Jangan sertakan dalam commit tanpa inspeksi terpisah.

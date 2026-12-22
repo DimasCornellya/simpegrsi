@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\JenisHonor;
+use App\Models\JenisPotonganHonor;
 use App\Models\Pegawai;
 use App\Models\Potongan;
 use App\Models\PotonganPegawai;
@@ -16,12 +18,14 @@ function potonganPermissions(array $permissions): void
     foreach ($permissions as $permission) Permission::findOrCreate($permission, 'web');
 }
 
-it('manages Potongan master with exact Shield permissions and blocks referenced deletes', function () {
+it('manages Potongan master through the lookup page and blocks referenced deletes', function () {
     potonganPermissions(['view_any_potongan', 'create_potongan', 'update_potongan', 'delete_potongan']);
     $user = User::factory()->create();
     $user->givePermissionTo(['view_any_potongan', 'create_potongan', 'update_potongan', 'delete_potongan']);
 
-    $this->actingAs($user)->get('/master-data/potongan')->assertOk()->assertInertia(fn ($page) => $page->component('Potongan/Index')->has('records', 0));
+    $this->actingAs($user)->get('/master-data/potongan')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Lookup/Index')->where('lookup', 'potongan')->where('amountField', 'default_jumlah'));
     $this->post('/master-data/potongan', ['nama_potongan' => 'Koperasi'])->assertSessionHasErrors('default_jumlah');
     $this->post('/master-data/potongan', ['nama_potongan' => 'Koperasi', 'default_jumlah' => 50000])->assertRedirect();
 
@@ -36,6 +40,32 @@ it('manages Potongan master with exact Shield permissions and blocks referenced 
     PotonganPegawai::firstOrFail()->delete();
     $this->delete("/master-data/potongan/{$record->id_potongan}")->assertRedirect();
     expect(Potongan::count())->toBe(0)->and(Potongan::withTrashed()->count())->toBe(1);
+});
+
+it('manages Jenis Honor and Jenis Potongan Honor masters with exact permissions', function () {
+    potonganPermissions([
+        'view_any_jenis::honor', 'create_jenis::honor', 'update_jenis::honor', 'delete_jenis::honor',
+        'view_any_jenis::potongan::honor', 'create_jenis::potongan::honor', 'update_jenis::potongan::honor', 'delete_jenis::potongan::honor',
+    ]);
+    $user = User::factory()->create();
+    $user->givePermissionTo([
+        'view_any_jenis::honor', 'create_jenis::honor', 'update_jenis::honor', 'delete_jenis::honor',
+        'view_any_jenis::potongan::honor', 'create_jenis::potongan::honor', 'update_jenis::potongan::honor', 'delete_jenis::potongan::honor',
+    ]);
+
+    $this->actingAs($user)->get('/master-data/jenis-honor')->assertOk()->assertInertia(fn ($page) => $page->component('Lookup/Index')->where('lookup', 'jenis-honor'));
+    $this->post('/master-data/jenis-honor', ['nama_jenis_honor' => 'Honorarium'])->assertRedirect();
+    $jenis = JenisHonor::firstOrFail();
+    $this->put("/master-data/jenis-honor/{$jenis->id_jenis_honor}", ['nama_jenis_honor' => 'Honor Kegiatan'])->assertRedirect();
+    expect($jenis->fresh()->nama_jenis_honor)->toBe('Honor Kegiatan');
+    $this->delete("/master-data/jenis-honor/{$jenis->id_jenis_honor}")->assertRedirect();
+
+    $this->get('/master-data/jenis-potongan-honor')->assertOk()->assertInertia(fn ($page) => $page->where('amountField', 'default_jumlah'));
+    $this->post('/master-data/jenis-potongan-honor', ['nama_jenis_potongan_honor' => 'Pajak'])->assertSessionHasErrors('default_jumlah');
+    $this->post('/master-data/jenis-potongan-honor', ['nama_jenis_potongan_honor' => 'Pajak', 'default_jumlah' => 15000])->assertRedirect();
+    $potonganHonor = JenisPotonganHonor::firstOrFail();
+    $this->delete("/master-data/jenis-potongan-honor/{$potonganHonor->id_jenis_potongan_honor}")->assertRedirect();
+    expect(JenisPotonganHonor::count())->toBe(0);
 });
 
 it('creates, filters, updates, and deletes Potongan Pegawai with exact permissions', function () {
