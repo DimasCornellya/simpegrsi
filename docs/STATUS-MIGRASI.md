@@ -10,7 +10,7 @@ Migrasi bertahap dari Laravel 12 dan Filament 3 ke Laravel stabil terbaru dengan
 - Pegawai: daftar/pencarian/filter, CRUD, enam relasi add/delete, ekspor Excel. Edit relasi dan download berkas relasi belum dipindahkan.
 ### 32 Filament Resources aktif
 
-- **Master data:** `AgamaResource`, `BidangResource`, `JabatanResource`, `JenjangPendidikanResource`, `ProfesiResource`, `RuanganResource`, `StatusPegawaiResource`, `KategoriBerkasResource`, `DokumenKepegawaianResource`, `PemetaanPenilaiResource`, `SasaranKinerjaResource`.
+- **Master data:** `AgamaResource`, `BidangResource`, `DokumenKepegawaianResource`, `JabatanResource`, `JenjangPendidikanResource`, `KategoriBerkasResource`, `PegawaiResource`, `PemetaanPenilaiResource`, `ProfesiResource`, `RuanganResource`, `SasaranKinerjaResource`, `StatusPegawaiResource`.
 - **Penggajian:** `GajiBulananResource`, `GajiPokokResource`, `TunjanganResource`, `TunjanganPegawaiResource`, `PotonganResource`, `PotonganPegawaiResource`, `Pph21BulananResource`, `ThrTahunanResource`.
 - **Honor:** `HonorBulananResource`, `JenisHonorResource`, `JenisPotonganHonorResource`, `PotonganHonorPegawaiResource`, `SlipHonorResource`.
 - **Insentif:** `InsentifBulananResource`, `PotonganInsentifResource`, `PotonganInsentifPegawaiResource`, `SlipInsentifResource`.
