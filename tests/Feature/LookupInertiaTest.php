@@ -3,6 +3,7 @@
 use App\Models\Bidang;
 use App\Models\KategoriBerkas;
 use App\Models\DokumenKepegawaian;
+use App\Models\MasterSasaranKinerja;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Pegawai;
@@ -109,6 +110,24 @@ it('stores PDF uploads on private storage and authorizes downloads', function ()
     $this->actingAs(User::factory()->create())
         ->get("/master-data/dokumen-kepegawaian/{$document->id}/download")
         ->assertForbidden();
+});
+
+it('creates, updates, and deletes Sasaran Kinerja with exact permissions', function () {
+    $permissions = ['view_any_sasaran::kinerja', 'create_sasaran::kinerja', 'update_sasaran::kinerja', 'delete_sasaran::kinerja'];
+    lookupPermissions($permissions);
+    $user = User::factory()->create();
+    $user->givePermissionTo($permissions);
+
+    $this->actingAs($user)->post('/master-data/sasaran-kinerja', [
+        'nama_kinerja' => 'Orientasi Pelayanan', 'bobot' => 25, 'deskripsi' => 'Layanan berkualitas',
+    ])->assertRedirect();
+    $record = MasterSasaranKinerja::firstOrFail();
+    $this->put("/master-data/sasaran-kinerja/{$record->id}", [
+        'nama_kinerja' => 'Integritas', 'bobot' => 30, 'deskripsi' => 'Jujur dan konsisten',
+    ])->assertRedirect();
+    expect($record->fresh()->nama_kinerja)->toBe('Integritas')->and((float) $record->fresh()->bobot)->toBe(30.0);
+    $this->delete("/master-data/sasaran-kinerja/{$record->id}")->assertRedirect();
+    expect(MasterSasaranKinerja::count())->toBe(0)->and(MasterSasaranKinerja::withTrashed()->count())->toBe(1);
 });
 
 it('denies lookup access without view permission', function () {
