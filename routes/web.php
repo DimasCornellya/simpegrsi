@@ -26,6 +26,7 @@ use App\Http\Controllers\ProsesHonorController;
 use App\Http\Controllers\ProsesInsentifController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SinkronisasiPresensiController;
 use App\Http\Controllers\ThrTahunanController;
 use App\Http\Controllers\TunjanganPegawaiController;
 use App\Http\Controllers\UserController;
@@ -148,6 +149,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/proses-honor', [ProsesHonorController::class, 'finalize'])->name('proses-honor.finalize');
     Route::get('/proses-insentif', [ProsesInsentifController::class, 'index'])->name('proses-insentif.index');
     Route::post('/proses-insentif', [ProsesInsentifController::class, 'finalize'])->name('proses-insentif.finalize');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/sinkronisasi-presensi', [SinkronisasiPresensiController::class, 'index'])->name('sinkronisasi-presensi.index');
+    Route::post('/sinkronisasi-presensi', [SinkronisasiPresensiController::class, 'save'])->name('sinkronisasi-presensi.save');
 });
 
 //route login
