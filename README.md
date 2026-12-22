@@ -1,262 +1,89 @@
-# 🚀 Kaido Kit FilamentPhp Starter Code
+# SIMPEG RSI
 
-A powerful and opinionated FilamentPHP starter kit designed to accelerate your admin panel development. Kaido Kit provides a robust foundation with pre-configured plugins, configuration and best practices for building feature-rich admin interfaces.
+Sistem Informasi Manajemen Kepegawaian untuk pengelolaan data pegawai dan proses administrasi kepegawaian. Aplikasi saat ini memakai Laravel 12 dan Filament 3.
 
-![GitHub stars](https://img.shields.io/github/stars/siubie/kaido-kit?style=flat-square)
-![GitHub forks](https://img.shields.io/github/forks/siubie/kaido-kit?style=flat-square)
-![GitHub issues](https://img.shields.io/github/issues/siubie/kaido-kit?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-![PHP Version](https://img.shields.io/badge/PHP-8.2-blue?style=flat-square&logo=php)
-![Laravel Version](https://img.shields.io/badge/Laravel-11.0-red?style=flat-square&logo=laravel)
-![Filament Version](https://img.shields.io/badge/Filament-3.2-purple?style=flat-square)
-## Introduction Video
-[![Build FilamentPhp Apps 10x Faster | Kaido-Kit Starter Kit (Complete Demo)](https://img.youtube.com/vi/t6q1zBqaBGU/maxresdefault.jpg)](http://www.youtube.com/watch?v=t6q1zBqaBGU "Build FilamentPhp Apps 10x Faster | Kaido-Kit Starter Kit (Complete Demo)")
-## ✨ Features
+## Fitur aplikasi
 
-### 🛠️ Developer Experience
+- Data pegawai, dokumen dan riwayat kepegawaian
+- Master jabatan, profesi, ruangan, pendidikan, status dan data terkait
+- Penggajian bulanan, tunjangan, potongan dan PPh 21
+- Honor, insentif, THR dan slip terkait
+- Proses sinkronisasi presensi
+- Penilaian kinerja, pemetaan penilai, sanggahan dan verifikasi
+- Autentikasi, role/permission, profil, 2FA dan Google SSO (sesuai konfigurasi)
+- API, impor/ekspor Excel dan pembuatan PDF
 
-- ⚡ Quick CRUD generation with customized [FilamentPHP](https://filamentphp.com/) stubs
-    - Optimized UX out of the box
-    - No need to modify generated resources
-- 🔄 Auto reload on save for rapid development
-- 📚 Easy API documentation using [Scramble](https://scramble.dedoc.co/)
-- 📤 Built-in Export and Import examples in Filament resources
+## Stack saat ini
 
-### 🔐 Authentication & Authorization
+- PHP `^8.2`
+- Laravel `^12.0`
+- Filament `^3.2`
+- Vite 5, Tailwind CSS 3 dan npm
+- MySQL 8 dan Redis melalui Docker Compose/Sail
 
-- 🛡️ Role-Based Access Control (RBAC) using [Filament Shield](https://filamentphp.com/plugins/bezhansalleh-shield)
-- 🔑 Enhanced login page with custom design
-- 🌐 Social login with Google via [Filament Socialite](https://filamentphp.com/plugins/dododedodonl-socialite)
-- 👤 User profile management with [Filament Breezy](https://filamentphp.com/plugins/jeffgreco-breezy)
-- 🔒 Instant 2-Factor Authentication capabilities
-- 👥 Simple user-to-role assignment
-- 🎭 User impersonation via [Filament Impersonate](https://filamentphp.com/plugins/joseph-szobody-impersonate)
+Versi paket terkunci ada di `composer.lock` dan `package-lock.json`.
 
-### 📡 API & Integration
+## Persyaratan
 
-- 🚀 Full API support with [Filament API Service](https://filamentphp.com/plugins/rupadana-api-service)
-    - Seamlessly integrated with Shield
-    - Ready-to-use API endpoints
-- 📨 Email integration using [Resend](https://resend.com/)
-- 📝 Auto-generated API documentation
+- PHP 8.2+ dengan ekstensi yang dibutuhkan Laravel dan paket aplikasi
+- Composer 2+
+- Node.js dan npm
+- MySQL 8 (atau konfigurasi database sesuai lingkungan)
+- Redis bila queue/cache aplikasi memerlukannya
 
-### 📁 Media & Content Management
+## Menyiapkan lingkungan lokal
 
-- 🖼️ Integrated [Filament Media Library](https://filamentphp.com/plugins/filament-spatie-media-library)
-    - Easy media handling process
-    - [Spatie Media Library](https://spatie.be/docs/laravel-medialibrary) support
-
-### ⚙️ Configuration & Settings
-
-- 🎛️ Dynamic plugin management via [Filament Settings](https://filamentphp.com/plugins/filament-spatie-settings)
-    - Enable/disable features on the fly
-    - [Spatie Laravel Settings](https://github.com/spatie/laravel-settings) integration
-
-## 🚀 Quick Start
-
-1. Create new project using composer
-
-    ```php
-    composer create-project siubie/kaido-kit
-    ```
-
-2. Composer install
-
-    ```php
-    composer install
-    ```
-
-3. Npm Install
-
-    ```php
-    npm install
-    ```
-
-4. Copy .env
-
-    ```php
-    cp .env.example .env
-    ```
-
-5. Configure your database in .env
-
-    ```php
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=kaido_kit
-    DB_USERNAME=root
-    DB_PASSWORD=
-    ```
-
-6. Configure your google sign in cliend id and secret (optional)
-
-    ```php
-    #google auth
-    GOOGLE_CLIENT_ID=
-    GOOGLE_CLIENT_SECRET=
-    GOOGLE_REDIRECT_URI=http://localhost:8000/admin/oauth/callback/google
-    ```
-
-7. Configure your resend for email sending (optional)
-
-    ```php
-    #resend
-    MAIL_MAILER=resend
-    MAIL_HOST=127.0.0.1
-    MAIL_PORT=2525
-    MAIL_USERNAME=null
-    MAIL_PASSWORD=null
-    MAIL_ENCRYPTION=null
-    RESEND_API_KEY=
-    MAIL_FROM_ADDRESS="admin@domain.com"
-    MAIL_FROM_NAME="${APP_NAME}"
-    ```
-
-8. Migrate your database
-
-    ```php
-    php artisan migrate --seed
-    ```
-
-9. Serve the Application
-
-    ```script
-    composer run dev
-    ```
-
-11. If run successfully you will get this login interface
-
-    ![image.png](.github/images/login-screen.png)
-
-12. When signed in it will show this (not much yet but it getting there :) )
-
-    ![image.png](.github/images/after-login-without-rbac.png)
-
-13. Next step is to setup the RBAC, first generate the role and permission
-
-    ```php
-    php artisan shield:generate --all
-    ```
-
-14. It will ask which panel do you want to generate permission/policies for choose the admin panel.
-15. Setup the super admin using this command
-
-    ```php
-    php artisan shield:super-admin
-    ```
-
-    ![image.png](.github/images/provide-superadmin.png)
-
-16. Choose your super admin user and login again.
-
-    ![image.png](.github/images/after-login-rbac.png)
-
-## Running on Docker with Laravel Sail
-
-1. Clone the repository
-
-```bash
-git clone https://github.com/siubie/kaido-kit.git
-```
-
-2. Copy .env.example to .env
-
-```bash
-cp .env.example .env
-```
-
-3. Install dependencies
+1. Salin `.env.example` ke `.env`.
+2. Atur nama aplikasi, database, mail dan integrasi yang digunakan. Jangan commit `.env` atau kredensial.
+3. Instal dependency dan siapkan key/database:
 
 ```bash
 composer install
+npm ci
+php artisan key:generate
+php artisan migrate
 ```
 
-4. Install Laravel Sail
+Untuk pengembangan dengan Docker Compose/Sail, pastikan Docker berjalan dan konfigurasi `.env` sesuai. Perintah pengembangan yang tersedia:
 
 ```bash
-composer require laravel/sail --dev
-php artisan sail:install
+composer run dev
 ```
 
-5. Run Sail
+Atau jalankan service secara terpisah:
 
 ```bash
-./vendor/bin/sail up -d
+php artisan serve
+npm run dev
 ```
 
-6. Generate App Key
+Akses URL yang ditampilkan server; panel administrasi saat ini berada di `/admin`.
+
+## Pengujian dan build
 
 ```bash
-./vendor/bin/sail artisan key:generate
+php artisan test
+npm run build
 ```
 
-7. Run migration
+Tes baseline saat rencana migrasi ditulis belum bersih: tes contoh untuk `/` mengharapkan `200`, sedangkan aplikasi mengarahkan pengguna ke login (`302`). Build juga pernah gagal karena native Rollup tidak tersedia di instalasi lokal `node_modules`; gunakan `npm ci` dan cek platform sebelum menyimpulkan ada masalah kode.
 
-```bash
-./vendor/bin/sail artisan migrate --seed
-```
+## Konfigurasi rahasia
 
-8. Next step is to setup the RBAC, first generate the role and permission
+Simpan secret hanya pada environment lokal/secret manager. Jangan menambahkan `.env`, database produksi, file credential, atau hasil export yang berisi data personal ke Git. Gunakan data dummy untuk pengembangan dan tes.
 
-```bash
-./vendor/bin/sail artisan shield:generate --all
-```
+## Roadmap migrasi
 
-9. Setup the super admin using this command
+Target roadmap adalah Laravel 13 dan migrasi bertahap dari Filament ke Inertia.js + React. Filament belum dihapus: setiap bagian diganti hanya setelah izin, validasi, aksi, side effect dan tes parity-nya selesai.
 
-```bash
-./vendor/bin/sail artisan shield:super-admin
-```
+- [Dokumentasi proyek](docs/index.md)
+- [Roadmap migrasi](docs/roadmap-migrasi.md)
+- [Inventaris migrasi](docs/migration/inventaris-migrasi.md)
+- [Rencana task dan TDD](docs/plans/2026-12-22-laravel13-inertia-react.md)
 
-10. Serve the Application
+## Kontribusi
 
-```bash
-./vendor/bin/sail composer run dev
-```
-
-## Security
-Set your app Debug to false in .env file
-```php
-APP_NAME="Kaido-Kit"
-APP_ENV=local
-APP_KEY=base64:gWUd7RPrCZm6iu7qFddY3039BQLroNHJ0nqKcBr8eeA=
-APP_DEBUG=false
-APP_TIMEZONE=UTC
-APP_URL=https://localhost:8000
-```
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 🙏 Acknowledgments
-
-- [FilamentPHP](https://filamentphp.com/)
-- [Laravel](https://laravel.com/)
-- All our amazing contributors
-
-## 💬 Support
-
-- 🐛 [Report a bug](https://github.com/siubie/kaido-kit/issues)
-- 💡 [Request a feature](https://github.com/siubie/kaido-kit/issues)
-- 📧 [Email support](mailto:putraprima@gmail.com)
-- 💬 [Discord community](https://discord.com/invite/RwqXDUJGPg)
-- 💬 [Whatsapp community](https://chat.whatsapp.com/HJtRp9Eo5wl6NhYIJbkuZL)
-
-## ⭐ Show your support
-For Indonesian community you can get support and the recording course for how to create this kit here :
-https://www.dosenngoding.com/courses/8
-
-Give a ⭐️ if this project helped you!
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=siubie/kaido-kit&type=Date)](https://star-history.com/#siubie/kaido-kit&Date)
-
-# simpegrsi
+- Ikuti `AGENTS.md` untuk batasan dan pola kerja agent.
+- Untuk perubahan fitur, telusuri alur lama dan izin terlebih dahulu; tulis tes sebelum implementasi.
+- Jangan mengubah formula penggajian/honor/insentif atau memigrasikan data tanpa requirement dan tes eksplisit.
+- Jalankan tes yang relevan dan `npm run build` sebelum mengajukan perubahan.
